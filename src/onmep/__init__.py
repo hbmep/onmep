@@ -7,4 +7,12 @@ from onmep.checkpoint import CheckpointManager
 from onmep.structures import Observation, ObsArrays
 from onmep.telemetry import _now_ns, StepTimes, Telemetry
 
-from onmep.agent import Action, Proposal, Posterior, BaseAgent
+from onmep.agent import (
+    Action,
+    Proposal,
+    Posterior,
+    BaseAgent,
+    EIG,
+)
+
+from onmep import lsl
