@@ -353,6 +353,7 @@ def main():
 
         del outlet
 
+        one._shutdown_executors()
         logger.info("Agent shutdown complete.")
 
 

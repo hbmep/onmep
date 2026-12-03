@@ -49,9 +49,15 @@ def _mcmc_one(args):
 
     if _WORKER_KERNEL is None:
         _WORKER_MODEL = partial(agent._model, **model_kw, num_features=[1], num_response=1)
-        _WORKER_KERNEL = NUTS(_WORKER_MODEL, **agent.nuts_kw)
+        _WORKER_KERNEL = NUTS(
+            _WORKER_MODEL,
+            **agent.nuts_kw.model_dump(),
+        )
 
-    mcmc = MCMC(_WORKER_KERNEL, **agent.mcmc_kw)
+    mcmc = MCMC(
+        _WORKER_KERNEL,
+        **agent.mcmc_kw.model_dump(),
+    )
     mcmc.run(key, **agent._model_kwargs(data_i), extra_fields=extra_fields)
 
     samples = mcmc.get_samples()

@@ -114,36 +114,40 @@ def simulate_fn(
     envs: list[BaseEnvironment],
     logger,
 ):
-    (
-        intensity_proposed,
-        feature_proposed,
-        model_idx,
-        model_stop,
-    ) = sample
+    intensity_proposed, feature_proposed, model_idx, model_stop = sample
+    feature_used = int(feature_proposed)
+    feature_scheduled = ((num_samples - 8 - 1) // 12) % K
 
-    idx = feature_proposed
-
-    env = envs[idx]
-    response = [u.label for u in vec_entries if u.type == "response"]
-    env.response = response
+    response_channels = [
+        channel for channel in vec_entries
+        if channel.type == "response"
+    ]
 
     logger.info("  >> SIMULATOR TRIGGERED <<")
-    intensity_used = intensity_proposed
-    feature_used = idx
-    # feature_scheduled = np.random.randint(0, K)
-    feature_scheduled = ((num_samples - 8 - 1) // 12) % K
-    obs = env._step(intensity=intensity_used, features=np.array([0]))
-    if bool(obs.id):
-        logger(f"  >> OUTLIER GENERATED: {obs.response.tolist()}")
+
+    responses = []
+    for ri in range(len(response_channels)):
+        env = envs[feature_used * len(response_channels) + ri]
+        obs = env._step(
+            intensity=intensity_proposed,
+            features=np.array([0]),
+        )
+        responses.append(float(np.asarray(obs.response).reshape(-1)[0]))
+
+        if bool(obs.id):
+            logger.info("  >> OUTLIER GENERATED: %s", obs.response.tolist())
+
     out_sample = [
-        0.,
-        obs.intensity,
-        100.,
-        *obs.response.tolist(),
+        0.0,
+        intensity_proposed,
+        100.0,
+        *responses,
     ]
+
     for channel in vec_entries:
         if channel.type == "feature_used":
             out_sample.append(feature_used)
         elif channel.type == "feature_scheduled":
             out_sample.append(feature_scheduled)
+
     return out_sample

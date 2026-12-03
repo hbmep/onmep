@@ -18,12 +18,29 @@ class Simulator():
             model_class=mep.StandardHB,
             memmap_draw=self.draw,
         )
-        df, model, post_one = inf.df, inf.model, inf.posterior
-        df = df.iloc[[0]].reset_index(drop=True).copy()
+        model = inf.model
+
+        population = {
+            name: inf.posterior[name]
+            for name in model.population_sites
+        }
+
+        df = inf.df.iloc[[0]].reset_index(drop=True).copy()
         df[model.features[0]] = 0
+        df[model.intensity] = 0.0
+
+        self.key, sub = random.split(self.key)
+        ppd = model.predict(
+            df,
+            posterior=population,
+            key=sub,
+        )
+        ppd.pop(mep.site.mu, None)
+        ppd.pop(mep.site.obs, None)
+
         self.inf = mep.InferenceResult(
             model=model,
-            posterior=post_one,
+            posterior={**population, **ppd},
             df=df,
         )
         return
