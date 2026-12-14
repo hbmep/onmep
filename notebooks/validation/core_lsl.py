@@ -41,8 +41,8 @@ from constants import (
 logger = logging.getLogger("ONMEP")
 
 BUILD_DIR = os.path.expanduser(
-    f"~/reports/onmep/notebooks/protocol_AAAV6853/test/"
-    f"{UNIQUE_ID}_{datetime.now().strftime('%Y%m%d')}"
+    f"~/reports/onmep/notebooks/validation/main/"
+    f"{UNIQUE_ID}/{datetime.now().strftime('%Y%m%d')}"
 )
 
 
