@@ -23,7 +23,7 @@ Please consider citing [Tyagi et al., 2026](https://doi.org/10.48550/arXiv.2610.
 
 ## License
 
-onMEP is licensed under the Columbia University End User License Agreement.
+onMEP is available for non-commercial use only, subject to restrictions on modification and redistribution.
 See [LICENSE](LICENSE) for terms and restrictions.
 
 Copyright © 2026 The Trustees of Columbia University in the City of New York. All rights reserved.
