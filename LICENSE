@@ -1,81 +1,432 @@
 END USER LICENSE AGREEMENT
-This End User License Agreement (“Agreement”) is an agreement between The Trustees of Columbia University in the City of New York, a non-profit private educational institution, having a principal place of business at c/o Columbia Technology Ventures, 3280 Broadway, 2nd Floor, NY, NY 10027, U.S.A. (“Columbia”) and the individual or entity that accesses, downloads, installs, copies, or uses the Software (“you” or “your”) for the onMEP software (the “Software”). This Agreement is effective on the date you first access, download, install, copy, or use the Software.
-1.	Definitions.
-a.	“Your Derivative Work” or “Your Derivative Works” means a Derivative Work of the Software created solely by you. 
-b.	“Derivative Work” or “Derivative Works” means a work that is based upon one or more preexisting works, such as a revision, modification, translation, abridgment, condensation, expansion, or any other form in which a preexisting work may be recast, transformed, or adapted. 
-c.	“Patent Rights” means any patent or patent application owned or controlled by Columbia, now or in the future, solely with respect to those claims that would, absent the license granted in Paragraph 2(c), be infringed by the use of the Software, as made available by Columbia, in accordance with this Agreement.
-d.	“Software” means the onMEP software made available by Columbia, in Source Code or Object Code form, together with any updates, further versions, additions, or replacements thereof that Columbia elects to make available.
-e.	“Non-Commercial Purpose” means personal, academic, educational, or non-profit research use that is not undertaken for, and does not result in, direct or indirect commercial advantage or monetary compensation.
-f.	“Object Code” means a form of software code resulting from the translation or processing of Source Code by a computer into machine language or intermediate code, which thus is in a form that would not be convenient to human understanding of the program logic, but which is appropriate for execution or interpretation by a computer.
-g.	“Open Source Software” means any software licensed under terms that require, as a condition of use, modification, or distribution, that such software or other software combined or distributed with it be disclosed or distributed in Source Code form, licensed for the purpose of making derivative works, or redistributable at no charge.
-h.	“Source Code” means a form in which a computer program’s logic is easily deduced by a human being with skill in the art, such as a printed listing of the program or a form from which a printed listing can be easily generated.
-2.	License Grants.
-        a.	Software License.  Subject to Paragraph 2(d) and the remaining terms and conditions of this Agreement, Columbia hereby grants to you a royalty-free, non-exclusive, worldwide, non-transferable, non-sublicensable license, under Columbia’s copyrights in the Software, to access, download, copy and use the Software in Source Code or Object Code form, and solely for Non-Commercial Purposes.  
-b.	Software Development License.  Subject to Paragraph 2(d) and the remaining terms and conditions of this Agreement, Columbia hereby grants to you a royalty-free, non-exclusive, worldwide, non-transferable, non-sublicensable license, under Columbia’s copyrights in the Software only, to modify and create Your Derivative Works from the Software in Source Code and Object Code form solely for Non-Commercial Purposes.
-        c.	Patent License.  Subject to Paragraph 2(d) and the remaining terms and conditions of this Agreement, Columbia hereby grants to you a royalty-free, non-exclusive, worldwide, non-transferable, non-sublicensable license under the Patent Rights to make and use the Software and Your Derivative Works, solely as made available by Columbia or as modified by you under Paragraph 2(b), and solely for Non-Commercial Purposes.  No license is granted under the Patent Rights, whether expressly, by implication, by estoppel, by exhaustion, or otherwise, (i) to sell, offer to sell, import, lease, distribute, or otherwise commercialize any product, process, or service, (ii) to practice any invention claimed in the Patent Rights other than through use of the Software or Your Derivative Works, or (iii) for any purpose other than a Non-Commercial Purpose.  The Software is licensed, not sold, and the license in this Paragraph 2(c) is conditioned on your continuing compliance with this Agreement; any practice of the Patent Rights outside the scope of this Paragraph 2(c) is unlicensed.
 
-d. 	Restrictions on Scope of License.
-            i.	Government Rights.  This Agreement is subject to (i) any limitations imposed by the terms of any government grant, government contract, or government cooperative agreement that apply to the technology that is the subject of this Agreement and (ii) applicable requirements of 35 U.S.C. Sections 200 et seq., as amended, and implementing regulations and policies (each of (i) and (ii) collectively, “Government Obligations”).  You shall comply with Columbia’s request, given in writing and upon reasonable notice, for you to report to Columbia, in writing,  information related to your activities under this Agreement, which is necessary or useful  for Columbia to comply with its Government Obligations.  To the extent required under 35 U.S.C. Section 202(c)(4), Columbia has granted or may grant the United States government a non-exclusive, non-transferable, irrevocable, paid-up license to practice or have practiced for or on behalf of the United States any Patent Rights throughout the world.  
-ii.	Open Source Software.  You shall not sell, sublicense, distribute, or otherwise make available the Software or any part thereof, including as part of Your Derivative Work, as Open Source Software, nor combine the Software with any Open Source Software in a manner that could require the release, disclosure, distribution, or use of the Source Code of the Software, or otherwise infect the Software so as to impose any obligation on Columbia or diminish any rights Columbia may have in the Software, without the express prior, written consent of Columbia.
-            iii.	No Commercial Use; No Redistribution.  You shall not use the Software or Your Derivative Works for any purpose other than a Non-Commercial Purpose, and shall not sell, lease, sublicense, distribute, or otherwise transfer or make available the Software,  or Your Derivative Works to any third party, except that you may share the Software and Your Derivative Works with individuals at your own academic or non-profit institution who have accepted this Agreement, solely for Non-Commercial Purposes.  Any commercial use of the Software or practice of the Patent Rights requires a separate written license agreement with Columbia.
-            iv.	All rights not specifically granted herein are reserved to Columbia.  Except as expressly provided under this Section 2, no right or license is granted (expressly or by implication, estoppel, exhaustion, or otherwise) by Columbia to you under any tangible or intellectual property, materials, patent, patent application (including the Patent Rights), trademark, copyright, trade secret, know-how, technical information, data or another proprietary right.		
-3.	Ownership.
-a.	You agree and acknowledge that Columbia is the owner of all right, title and interest in and to the Software, the Patent Rights, and any other proprietary rights licensed or materials provided to you hereunder, and all patents, copyrights, trademarks, trade secrets, and other intellectual property therein (“Intellectual Property”), and that you shall not obtain or claim any ownership interest in any of the foregoing, or any portion thereof, or any Intellectual Property therein.  You agree and acknowledge that the Software contain proprietary information of Columbia, which have been developed using great efforts by its investigators, researchers, and/or employees.  You shall not obscure, alter or remove any patent, copyright, trademark, or service mark marking or legend contained on or in any Software.  
-b.	Security.  You shall take all reasonable steps to ensure that no persons authorized to have access to the Software shall take any action which would be in violation of this Agreement.  Such steps may include, as appropriate, imposing password restrictions on the use of the Software, securing your network on which such Software resides from outside intrusion, preventing the making of unauthorized copies of the Software and administering and monitoring the use of the Software.  
-c.	Reporting.  You shall promptly report to Columbia any actual or suspected violation of this Section 3 and shall take such further steps as may reasonably be requested by Columbia to prevent or remedy any such violation.
-d.	Relief.  Because unauthorized use or transfer of the Software is likely to diminish substantially the value of Columbia’s Intellectual Property and irreparably harm Columbia and will not be susceptible of cure by the payment of monetary damages, if you breach the provisions of Sections 2 or 3 of this Agreement, Columbia shall be entitled to injunctive and/or other equitable relief, in addition to other remedies afforded by law, to prevent or restrain a breach of Sections 2 or 3 of this Agreement.
-4.	Disclaimer of Warranty; Limitations of Liability.  
-a.	Columbia is providing the the Software and Patent Rights on an “as is” basis.  Columbia makes no warranties either express or implied of any kind, and hereby expressly disclaims any warranties, representations or guarantees of any kind as to the Software and Patent Rights and/or anything discovered, developed, manufactured, used, sold, offered for sale, imported, exported, distributed, rented, leased or otherwise disposed of under any license granted hereunder, including but not limited to: any warranties of merchantability, title, fitness, adequacy or suitability for a particular purpose, use or result; any warranties that the Software is free of bugs, errors, viruses or other defects; any warranties that the Software will operate without interruption, meet any performance or reliability standards, achieve any intended purpose, be compatible with any other software or system, or have errors that can be corrected; and any warranties of freedom from infringement of any domestic or foreign patents, copyrights, trade secrets or other proprietary rights of any third party.
-b.	In no event shall Columbia, or its trustees, officers, faculty members, students, employees, and agents, have any liability to you or any third party arising out of the use, operation or application of the Software and Patent Rights or anything discovered, developed, manufactured, used, sold, offered for sale, imported, exported, distributed, rented, leased or otherwise disposed of under any license granted hereunder, for any reason, including but not limited to, the unmerchantability, inadequacy or unsuitability of the Software and/or anything discovered, developed, manufactured, used, sold, offered for sale, imported, exported, distributed, rented, leased or otherwise disposed of under any license granted hereunder for any particular purpose or to produce any particular result, or for any latent defects therein. 
-c.	To the maximum extent permitted by applicable law, in no event will Columbia, or its trustees, officers, faculty members, students, employees, and agents, be liable to you or any third party for any direct, consequential, incidental, special or indirect damages (including, but not limited to, from any destruction to property or from any loss of use, data, revenue, profit, time or goodwill), or any other damages of any kind, based on activity arising out of or related to this Agreement, whether pursuant to a claim of breach of contract or any other claim of any type.
-d.	To the maximum extent permitted by applicable law, in no event shall Columbia’s aggregate liability to you exceed the payments actually made, if any, to Columbia by you under this Agreement.
-e.	You shall comply with all applicable laws, regulations, and ordinances, and with the provisions of this Agreement in connection with your use of the Software.
+This End User License Agreement (“Agreement”) is an agreement between The
+Trustees of Columbia University in the City of New York, a non-profit private
+educational institution, having a principal place of business at c/o Columbia
+Technology Ventures, 3280 Broadway, 2nd Floor, NY, NY 10027, U.S.A. (“Columbia”)
+and the individual or entity that accesses, downloads, installs, copies, or uses
+the Software (“you” or “your”) for the onMEP software (the “Software”). This
+Agreement is effective on the date you first access, download, install, copy, or
+use the Software.
 
-f.	You acknowledge that, in accepting this Agreement, you have not relied on any promise, inducement, or representation by Columbia or any other person that is not expressly set forth in this Agreement.
+1.  Definitions.
 
-g.	You represent and warrant that you are not presently the subject of a voluntary or involuntary petition in bankruptcy or the equivalent thereof, do not presently contemplate filing any such voluntary petition, and do not presently have reason to believe that any such involuntary petition will be filed against you.
+    a.  “Your Derivative Work” or “Your Derivative Works” means a Derivative
+        Work of the Software created solely by you.
 
-h.	You represent and warrant that you have obtained all consents and licenses and given all notices required to enable you to execute and perform your obligations under this Agreement without violating the terms of any agreement, law, rule, or regulation binding upon you, including without limitation any consents, licenses, or notices required by any governmental authority.  You agree to make all recordings, applications, and filings, obtain all consents and licenses, and give all notices necessary to ensure the execution and performance of this Agreement does not violate any law, rule, or regulation.
+    b.  “Derivative Work” or “Derivative Works” means a work that is based upon
+        one or more preexisting works, such as a revision, modification,
+        translation, abridgment, condensation, expansion, or any other form in
+        which a preexisting work may be recast, transformed, or adapted.
 
-5.	Prohibition Against Use of Columbia’s Name.  Except for the attribution required under the Attribution section of this Agreement, you will not use the name, insignia, or symbols of Columbia, its faculties or departments, or any variation or combination thereof, or the name of any trustee, faculty member, other employee, or student of Columbia for any purpose whatsoever without Columbia’s prior written consent.
-6.	Compliance with Governmental Obligations.
-a.	Notwithstanding any provision in this Agreement, Columbia disclaims any obligation or liability arising under the license provisions of this Agreement if you are charged in a governmental action for not complying with or fail to comply with governmental regulations in the course of performance under this Agreement.
-b.	You shall comply upon reasonable notice from Columbia with all governmental requests directed to Columbia or you and provide all information and assistance necessary to comply with the governmental requests.
-c.	You shall ensure that research and marketing under this Agreement complies with all government regulations in effect, including, but not limited to, Federal, state, and municipal legislation.  
-d.	Pursuant to and in compliance with U.S. Anti-Boycott Regulations, Columbia will not agree to nor engage in any actions in furtherance or support of a foreign boycott not sanctioned by the U.S. government.
-7.	Indemnity. You will indemnify, defend, and hold harmless Columbia, its trustees, officers, faculty, employees, students, and agents, from and against any and all actions, suits, claims, demands, prosecutions, liabilities, costs, expenses, damages, deficiencies, losses or obligations (including attorneys’ fees) based on, arising out of, or relating to this Agreement, including, without limitation, (i) the use of Software by you, (ii) your violation of any terms of this Agreement, (iii) any infringement claims relating to Your Derivative Works or your use of the Software and Patent Rights, and (iv) any asserted violation of the Export Laws (as defined in the Export Control Laws section of this Agreement) by you.  You shall reimburse Columbia for the actual fees, costs, and expenses (including attorneys’ fees) that Columbia may incur in enforcing this provision.     
-8.	Export Control Laws.
-a.	You agree to comply with U.S. export laws and regulations pertaining to the export of technical data, services and commodities, including the International Traffic in Arms Regulations (22 C.F.R. § 120 et seq.), the Export Administration Regulations (15 C.F.R. § 730 et seq.), the regulations administered by the Treasury Department’s Office of Foreign Assets Control (31 C.F.R. § 500, et seq.), and the Anti-Boycott Regulations (15 C.F.R. § 760) (individually and collectively the “Export Laws”).  
-b.	You understand that sharing controlled technical data with non-U.S. persons is an export to that person’s country of citizenship that is subject to U.S. export laws and regulations, even if the transfer occurs in the United States.  You shall obtain, at your own expense, any necessary U.S. government license or other authorization required pursuant to the U.S. export control laws and regulations for the export or re-export of any commodity, service or technical data covered by this Agreement, including technical data acquired from Columbia pursuant to this Agreement and products created as a result of that data.  You represent to Columbia that you are not designated as an entity for which U.S. persons are required to obtain U.S. government authorization to enter into financial or export transactions (a "Restricted Party").  You shall immediately notify Columbia if, at any time during the term of this Agreement, you become a Restricted Party.
-9.	Term of Agreement; Termination.
-a.	This Agreement shall be effective on the date set forth in the preamble and shall continue in full force and effect until its expiration or termination in accordance with this Section. 
-b.	The licenses granted under this Agreement may be terminated by Columbia at any time, with or without cause, immediately upon notice to you.  This Agreement and the licenses granted hereunder will terminate automatically, without notice, if you breach any of its terms.
-c.	The following provisions will survive any termination or expiration of this Agreement: Definitions; Paragraph 2(d) (Restrictions on Scope of License); Ownership; Reservation of Rights for Research Purposes; Freedom of Publication; Disclaimer of Warranty; Limitations of Liability; Prohibition Against Use of Columbia’s Name; Indemnity; Export Control Laws; Paragraphs (d) and (e) of Term of Agreement; Termination; Notices; Attribution; Assignment; Waiver and Election of Remedies; Entire Agreement; Amendment; Article and Paragraph Headings; Severability; and Governing Law.
+    c.  “Patent Rights” means any patent or patent application owned or
+        controlled by Columbia, now or in the future, solely with respect to
+        those claims that would, absent the license granted in Paragraph 2(c),
+        be infringed by the use of the Software, as made available by Columbia,
+        in accordance with this Agreement.
 
-        d.	Upon any expiration or termination of this Agreement for any reason: (i) the licenses granted to you in this Agreement will terminate; and (ii) you shall immediately discontinue all use of and access to the Software, including any archival and maintenance copies thereof, and destroy or promptly return all copies of the Software to Columbia.
+    d.  “Software” means the onMEP software made available by Columbia, in
+        Source Code or Object Code form, together with any updates, further
+        versions, additions, or replacements thereof that Columbia elects to
+        make available.
 
-        e.	You acknowledge that a breach of this Agreement may cause irreparable injury to Columbia and that in addition to monetary damages therefor, Columbia shall be entitled to seek immediate injunctive relief or other equitable remedies to prevent or limit any such breach.  The rights and remedies of Columbia set forth herein are in addition to any and all other rights and remedies available at law or in equity.
-10.	Notices.  Any notice required or permitted under this Agreement is sufficient if in writing and is considered given (a) when mailed by certified mail (return receipt requested), postage prepaid, (b) on the date of actual delivery by hand or overnight delivery, with receipt acknowledged, or (c) when sent by email (delivery receipt requested) to the applicable email address.  Columbia may give notice to you by email to any address you provided when obtaining the Software or by posting notice on the website from which the Software is made available.  Notices to Columbia shall be sent as follows:
-if to Columbia, to:
-Executive Director
-c/o Columbia Technology Ventures
-3280 Broadway, 2nd Floor
-NY, NY 10027
-email: techventures@columbia.edu
-copy to:
-General Counsel
-Columbia University
-412 Low Memorial Library
-535 West 116th Street, Mail Code 4308
-New York, New York 10027
-email: plg@gc.columbia.edu 
-11.	Support.  Columbia shall have no obligation to maintain, correct, support, or update the Software, or to notify you of any errors or updates.
-12.	Attribution.  In Your Derivative Work, you shall retain all copyright and attribution notices included in the Software, including without limitation, any publications cited in the files of the Software. You shall cite the Software, and any publications cited in the Software files, in your publications, presentations, or other public disclosures of results obtained in whole or in part through use of the Software.  Such attribution shall not imply any endorsement by Columbia.
-13.	Assignment.  You may not assign or transfer this Agreement or any rights or obligations hereunder without Columbia’s prior written consent, and any attempted assignment or transfer without such consent shall be void.  Columbia may assign this Agreement without your consent.
-14.	Waiver and Election of Remedies.  The failure of Columbia to insist upon strict adherence to one or more terms of this Agreement on one or more occasions shall not be considered a waiver or deprive Columbia thereafter of the right to insist upon strict adherence to that term or any other term of this Agreement.  All waivers must be in writing and signed by an authorized representative of Columbia.  The pursuit by Columbia of any remedy to which it is entitled at any time or continuation of the Agreement despite a breach by you is not an election of remedies or waiver of the right to pursue any other remedies to which it may be entitled.
-15.	Binding on Successors.  This Agreement shall be binding upon and inure to the benefit of you and Columbia and your and its respective successors and permitted assigns.
-16.	Independent Parties.  Nothing in this Agreement creates any agency, partnership, joint venture, or employment relationship between you and Columbia, and you have no authority to incur any obligation or liability on behalf of Columbia.
-17.	Entire Agreement; Amendment.  This Agreement sets forth the entire agreement between you and Columbia concerning the subject matter hereof and supersedes all previous agreements, written or oral, concerning such subject matter.  Columbia may amend this Agreement by posting a revised version on the website from which the Software is made available; any such amendment will apply to your use of the Software after the date of posting.  Otherwise, an amendment to this Agreement must be in writing and signed by an authorized representative of Columbia.
-18.	Article and Paragraph Headings.  The article and paragraph headings contained in this Agreement are for reference purposes only and shall not in any way control the meaning or interpretation of this Agreement.
-19.	Severability.  In the event that any provision of this Agreement is held by a court of competent jurisdiction to be unenforceable because it is invalid, illegal or unenforceable, the validity of the remaining provisions shall not be affected, and the rights and obligations under this Agreement shall be construed and enforced as if the Agreement did not contain the particular provisions held to be unenforceable unless such construction would materially alter the meaning of this Agreement.
-20.	Governing Law.  This Agreement shall be governed by and construed in accordance with the internal substantive laws of the State of New York as applicable to agreements made and wholly performed within the State of New York, and without reference to the conflict or choice of laws principles of any jurisdiction.  Unless otherwise separately agreed in writing, any and all claims arising under or related to this Agreement shall be heard and determined only in either the United States District Court for the Southern District of New York or in the courts of the State of New York located in the City and County of New York.  You irrevocably submit to the exclusive and personal jurisdiction of those courts and irrevocably waive any and all rights you may now or hereafter have to object to such jurisdiction or the convenience of the forum.
+    e.  “Non-Commercial Purpose” means personal, academic, educational, or
+        non-profit research use that is not undertaken for, and does not result
+        in, direct or indirect commercial advantage or monetary compensation.
+
+    f.  “Object Code” means a form of software code resulting from the
+        translation or processing of Source Code by a computer into machine
+        language or intermediate code, which thus is in a form that would not be
+        convenient to human understanding of the program logic, but which is
+        appropriate for execution or interpretation by a computer.
+
+    g.  “Open Source Software” means any software licensed under terms that
+        require, as a condition of use, modification, or distribution, that such
+        software or other software combined or distributed with it be disclosed
+        or distributed in Source Code form, licensed for the purpose of making
+        derivative works, or redistributable at no charge.
+
+    h.  “Source Code” means a form in which a computer program’s logic is easily
+        deduced by a human being with skill in the art, such as a printed
+        listing of the program or a form from which a printed listing can be
+        easily generated.
+
+2.  License Grants.
+
+    a.  Software License. Subject to Paragraph 2(d) and the remaining terms and
+        conditions of this Agreement, Columbia hereby grants to you a
+        royalty-free, non-exclusive, worldwide, non-transferable,
+        non-sublicensable license, under Columbia’s copyrights in the Software,
+        to access, download, copy and use the Software in Source Code or Object
+        Code form, and solely for Non-Commercial Purposes.
+
+    b.  Software Development License. Subject to Paragraph 2(d) and the
+        remaining terms and conditions of this Agreement, Columbia hereby grants
+        to you a royalty-free, non-exclusive, worldwide, non-transferable,
+        non-sublicensable license, under Columbia’s copyrights in the Software
+        only, to modify and create Your Derivative Works from the Software in
+        Source Code and Object Code form solely for Non-Commercial Purposes.
+
+    c.  Patent License. Subject to Paragraph 2(d) and the remaining terms and
+        conditions of this Agreement, Columbia hereby grants to you a
+        royalty-free, non-exclusive, worldwide, non-transferable,
+        non-sublicensable license under the Patent Rights to make and use the
+        Software and Your Derivative Works, solely as made available by Columbia
+        or as modified by you under Paragraph 2(b), and solely for
+        Non-Commercial Purposes. No license is granted under the Patent Rights,
+        whether expressly, by implication, by estoppel, by exhaustion, or
+        otherwise, (i) to sell, offer to sell, import, lease, distribute, or
+        otherwise commercialize any product, process, or service, (ii) to
+        practice any invention claimed in the Patent Rights other than through
+        use of the Software or Your Derivative Works, or (iii) for any purpose
+        other than a Non-Commercial Purpose. The Software is licensed, not sold,
+        and the license in this Paragraph 2(c) is conditioned on your continuing
+        compliance with this Agreement; any practice of the Patent Rights
+        outside the scope of this Paragraph 2(c) is unlicensed.
+
+    d.  Restrictions on Scope of License.
+
+        i.   Government Rights. This Agreement is subject to (i) any limitations
+             imposed by the terms of any government grant, government contract,
+             or government cooperative agreement that apply to the technology
+             that is the subject of this Agreement and (ii) applicable
+             requirements of 35 U.S.C. Sections 200 et seq., as amended, and
+             implementing regulations and policies (each of (i) and (ii)
+             collectively, “Government Obligations”). You shall comply with
+             Columbia’s request, given in writing and upon reasonable notice,
+             for you to report to Columbia, in writing, information related to
+             your activities under this Agreement, which is necessary or useful
+             for Columbia to comply with its Government Obligations. To the
+             extent required under 35 U.S.C. Section 202(c)(4), Columbia has
+             granted or may grant the United States government a non-exclusive,
+             non-transferable, irrevocable, paid-up license to practice or have
+             practiced for or on behalf of the United States any Patent Rights
+             throughout the world.
+
+        ii.  Open Source Software. You shall not sell, sublicense, distribute,
+             or otherwise make available the Software or any part thereof,
+             including as part of Your Derivative Work, as Open Source Software,
+             nor combine the Software with any Open Source Software in a manner
+             that could require the release, disclosure, distribution, or use of
+             the Source Code of the Software, or otherwise infect the Software
+             so as to impose any obligation on Columbia or diminish any rights
+             Columbia may have in the Software, without the express prior,
+             written consent of Columbia.
+
+        iii. No Commercial Use; No Redistribution. You shall not use the
+             Software or Your Derivative Works for any purpose other than a
+             Non-Commercial Purpose, and shall not sell, lease, sublicense,
+             distribute, or otherwise transfer or make available the Software,
+             or Your Derivative Works to any third party, except that you may
+             share the Software and Your Derivative Works with individuals at
+             your own academic or non-profit institution who have accepted this
+             Agreement, solely for Non-Commercial Purposes. Any commercial use
+             of the Software or practice of the Patent Rights requires a
+             separate written license agreement with Columbia.
+
+        iv.  All rights not specifically granted herein are reserved to
+             Columbia. Except as expressly provided under this Section 2, no
+             right or license is granted (expressly or by implication, estoppel,
+             exhaustion, or otherwise) by Columbia to you under any tangible or
+             intellectual property, materials, patent, patent application
+             (including the Patent Rights), trademark, copyright, trade secret,
+             know-how, technical information, data or another proprietary right.
+
+3.  Ownership.
+
+    a.  You agree and acknowledge that Columbia is the owner of all right, title
+        and interest in and to the Software, the Patent Rights, and any other
+        proprietary rights licensed or materials provided to you hereunder, and
+        all patents, copyrights, trademarks, trade secrets, and other
+        intellectual property therein (“Intellectual Property”), and that you
+        shall not obtain or claim any ownership interest in any of the
+        foregoing, or any portion thereof, or any Intellectual Property therein.
+        You agree and acknowledge that the Software contain proprietary
+        information of Columbia, which have been developed using great efforts
+        by its investigators, researchers, and/or employees. You shall not
+        obscure, alter or remove any patent, copyright, trademark, or service
+        mark marking or legend contained on or in any Software.
+
+    b.  Security. You shall take all reasonable steps to ensure that no persons
+        authorized to have access to the Software shall take any action which
+        would be in violation of this Agreement. Such steps may include, as
+        appropriate, imposing password restrictions on the use of the Software,
+        securing your network on which such Software resides from outside
+        intrusion, preventing the making of unauthorized copies of the Software
+        and administering and monitoring the use of the Software.
+
+    c.  Reporting. You shall promptly report to Columbia any actual or suspected
+        violation of this Section 3 and shall take such further steps as may
+        reasonably be requested by Columbia to prevent or remedy any such
+        violation.
+
+    d.  Relief. Because unauthorized use or transfer of the Software is likely
+        to diminish substantially the value of Columbia’s Intellectual Property
+        and irreparably harm Columbia and will not be susceptible of cure by the
+        payment of monetary damages, if you breach the provisions of Sections 2
+        or 3 of this Agreement, Columbia shall be entitled to injunctive and/or
+        other equitable relief, in addition to other remedies afforded by law,
+        to prevent or restrain a breach of Sections 2 or 3 of this Agreement.
+
+4.  Disclaimer of Warranty; Limitations of Liability.
+
+    a.  Columbia is providing the the Software and Patent Rights on an “as is”
+        basis. Columbia makes no warranties either express or implied of any
+        kind, and hereby expressly disclaims any warranties, representations or
+        guarantees of any kind as to the Software and Patent Rights and/or
+        anything discovered, developed, manufactured, used, sold, offered for
+        sale, imported, exported, distributed, rented, leased or otherwise
+        disposed of under any license granted hereunder, including but not
+        limited to: any warranties of merchantability, title, fitness, adequacy
+        or suitability for a particular purpose, use or result; any warranties
+        that the Software is free of bugs, errors, viruses or other defects; any
+        warranties that the Software will operate without interruption, meet any
+        performance or reliability standards, achieve any intended purpose, be
+        compatible with any other software or system, or have errors that can be
+        corrected; and any warranties of freedom from infringement of any
+        domestic or foreign patents, copyrights, trade secrets or other
+        proprietary rights of any third party.
+
+    b.  In no event shall Columbia, or its trustees, officers, faculty members,
+        students, employees, and agents, have any liability to you or any third
+        party arising out of the use, operation or application of the Software
+        and Patent Rights or anything discovered, developed, manufactured, used,
+        sold, offered for sale, imported, exported, distributed, rented, leased
+        or otherwise disposed of under any license granted hereunder, for any
+        reason, including but not limited to, the unmerchantability, inadequacy
+        or unsuitability of the Software and/or anything discovered, developed,
+        manufactured, used, sold, offered for sale, imported, exported,
+        distributed, rented, leased or otherwise disposed of under any license
+        granted hereunder for any particular purpose or to produce any
+        particular result, or for any latent defects therein.
+
+    c.  To the maximum extent permitted by applicable law, in no event will
+        Columbia, or its trustees, officers, faculty members, students,
+        employees, and agents, be liable to you or any third party for any
+        direct, consequential, incidental, special or indirect damages
+        (including, but not limited to, from any destruction to property or from
+        any loss of use, data, revenue, profit, time or goodwill), or any other
+        damages of any kind, based on activity arising out of or related to this
+        Agreement, whether pursuant to a claim of breach of contract or any
+        other claim of any type.
+
+    d.  To the maximum extent permitted by applicable law, in no event shall
+        Columbia’s aggregate liability to you exceed the payments actually made,
+        if any, to Columbia by you under this Agreement.
+
+    e.  You shall comply with all applicable laws, regulations, and ordinances,
+        and with the provisions of this Agreement in connection with your use of
+        the Software.
+
+    f.  You acknowledge that, in accepting this Agreement, you have not relied
+        on any promise, inducement, or representation by Columbia or any other
+        person that is not expressly set forth in this Agreement.
+
+    g.  You represent and warrant that you are not presently the subject of a
+        voluntary or involuntary petition in bankruptcy or the equivalent
+        thereof, do not presently contemplate filing any such voluntary
+        petition, and do not presently have reason to believe that any such
+        involuntary petition will be filed against you.
+
+    h.  You represent and warrant that you have obtained all consents and
+        licenses and given all notices required to enable you to execute and
+        perform your obligations under this Agreement without violating the
+        terms of any agreement, law, rule, or regulation binding upon you,
+        including without limitation any consents, licenses, or notices required
+        by any governmental authority. You agree to make all recordings,
+        applications, and filings, obtain all consents and licenses, and give
+        all notices necessary to ensure the execution and performance of this
+        Agreement does not violate any law, rule, or regulation.
+
+5.  Prohibition Against Use of Columbia’s Name. Except for the attribution
+    required under the Attribution section of this Agreement, you will not use
+    the name, insignia, or symbols of Columbia, its faculties or departments, or
+    any variation or combination thereof, or the name of any trustee, faculty
+    member, other employee, or student of Columbia for any purpose whatsoever
+    without Columbia’s prior written consent.
+
+6.  Compliance with Governmental Obligations.
+
+    a.  Notwithstanding any provision in this Agreement, Columbia disclaims any
+        obligation or liability arising under the license provisions of this
+        Agreement if you are charged in a governmental action for not complying
+        with or fail to comply with governmental regulations in the course of
+        performance under this Agreement.
+
+    b.  You shall comply upon reasonable notice from Columbia with all
+        governmental requests directed to Columbia or you and provide all
+        information and assistance necessary to comply with the governmental
+        requests.
+
+    c.  You shall ensure that research and marketing under this Agreement
+        complies with all government regulations in effect, including, but not
+        limited to, Federal, state, and municipal legislation.
+
+    d.  Pursuant to and in compliance with U.S. Anti-Boycott Regulations,
+        Columbia will not agree to nor engage in any actions in furtherance or
+        support of a foreign boycott not sanctioned by the U.S. government.
+
+7.  Indemnity. You will indemnify, defend, and hold harmless Columbia, its
+    trustees, officers, faculty, employees, students, and agents, from and
+    against any and all actions, suits, claims, demands, prosecutions,
+    liabilities, costs, expenses, damages, deficiencies, losses or obligations
+    (including attorneys’ fees) based on, arising out of, or relating to this
+    Agreement, including, without limitation, (i) the use of Software by you,
+    (ii) your violation of any terms of this Agreement, (iii) any infringement
+    claims relating to Your Derivative Works or your use of the Software and
+    Patent Rights, and (iv) any asserted violation of the Export Laws (as
+    defined in the Export Control Laws section of this Agreement) by you. You
+    shall reimburse Columbia for the actual fees, costs, and expenses (including
+    attorneys’ fees) that Columbia may incur in enforcing this provision.
+
+8.  Export Control Laws.
+
+    a.  You agree to comply with U.S. export laws and regulations pertaining to
+        the export of technical data, services and commodities, including the
+        International Traffic in Arms Regulations (22 C.F.R. § 120 et seq.), the
+        Export Administration Regulations (15 C.F.R. § 730 et seq.), the
+        regulations administered by the Treasury Department’s Office of Foreign
+        Assets Control (31 C.F.R. § 500, et seq.), and the Anti-Boycott
+        Regulations (15 C.F.R. § 760) (individually and collectively the “Export
+        Laws”).
+
+    b.  You understand that sharing controlled technical data with non-U.S.
+        persons is an export to that person’s country of citizenship that is
+        subject to U.S. export laws and regulations, even if the transfer occurs
+        in the United States. You shall obtain, at your own expense, any
+        necessary U.S. government license or other authorization required
+        pursuant to the U.S. export control laws and regulations for the export
+        or re-export of any commodity, service or technical data covered by this
+        Agreement, including technical data acquired from Columbia pursuant to
+        this Agreement and products created as a result of that data. You
+        represent to Columbia that you are not designated as an entity for which
+        U.S. persons are required to obtain U.S. government authorization to
+        enter into financial or export transactions (a "Restricted Party"). You
+        shall immediately notify Columbia if, at any time during the term of
+        this Agreement, you become a Restricted Party.
+
+9.  Term of Agreement; Termination.
+
+    a.  This Agreement shall be effective on the date set forth in the preamble
+        and shall continue in full force and effect until its expiration or
+        termination in accordance with this Section.
+
+    b.  The licenses granted under this Agreement may be terminated by Columbia
+        at any time, with or without cause, immediately upon notice to you. This
+        Agreement and the licenses granted hereunder will terminate
+        automatically, without notice, if you breach any of its terms.
+
+    c.  The following provisions will survive any termination or expiration of
+        this Agreement: Definitions; Paragraph 2(d) (Restrictions on Scope of
+        License); Ownership; Reservation of Rights for Research Purposes;
+        Freedom of Publication; Disclaimer of Warranty; Limitations of
+        Liability; Prohibition Against Use of Columbia’s Name; Indemnity; Export
+        Control Laws; Paragraphs (d) and (e) of Term of Agreement; Termination;
+        Notices; Attribution; Assignment; Waiver and Election of Remedies;
+        Entire Agreement; Amendment; Article and Paragraph Headings;
+        Severability; and Governing Law.
+
+    d.  Upon any expiration or termination of this Agreement for any reason: (i)
+        the licenses granted to you in this Agreement will terminate; and (ii)
+        you shall immediately discontinue all use of and access to the Software,
+        including any archival and maintenance copies thereof, and destroy or
+        promptly return all copies of the Software to Columbia.
+
+    e.  You acknowledge that a breach of this Agreement may cause irreparable
+        injury to Columbia and that in addition to monetary damages therefor,
+        Columbia shall be entitled to seek immediate injunctive relief or other
+        equitable remedies to prevent or limit any such breach. The rights and
+        remedies of Columbia set forth herein are in addition to any and all
+        other rights and remedies available at law or in equity.
+
+10. Notices. Any notice required or permitted under this Agreement is sufficient
+    if in writing and is considered given (a) when mailed by certified mail
+    (return receipt requested), postage prepaid, (b) on the date of actual
+    delivery by hand or overnight delivery, with receipt acknowledged, or (c)
+    when sent by email (delivery receipt requested) to the applicable email
+    address. Columbia may give notice to you by email to any address you
+    provided when obtaining the Software or by posting notice on the website
+    from which the Software is made available. Notices to Columbia shall be sent
+    as follows:
+
+    if to Columbia, to:   Executive Director
+                          c/o Columbia Technology Ventures
+                          3280 Broadway, 2nd Floor
+                          NY, NY 10027
+                          email: techventures@columbia.edu
+
+    copy to:              General Counsel
+                          Columbia University
+                          412 Low Memorial Library
+                          535 West 116th Street, Mail Code 4308
+                          New York, New York 10027
+                          email: plg@gc.columbia.edu
+
+11. Support. Columbia shall have no obligation to maintain, correct, support, or
+    update the Software, or to notify you of any errors or updates.
+
+12. Attribution. In Your Derivative Work, you shall retain all copyright and
+    attribution notices included in the Software, including without limitation,
+    any publications cited in the files of the Software. You shall cite the
+    Software, and any publications cited in the Software files, in your
+    publications, presentations, or other public disclosures of results obtained
+    in whole or in part through use of the Software. Such attribution shall not
+    imply any endorsement by Columbia.
+
+13. Assignment. You may not assign or transfer this Agreement or any rights or
+    obligations hereunder without Columbia’s prior written consent, and any
+    attempted assignment or transfer without such consent shall be void.
+    Columbia may assign this Agreement without your consent.
+
+14. Waiver and Election of Remedies. The failure of Columbia to insist upon
+    strict adherence to one or more terms of this Agreement on one or more
+    occasions shall not be considered a waiver or deprive Columbia thereafter of
+    the right to insist upon strict adherence to that term or any other term of
+    this Agreement. All waivers must be in writing and signed by an authorized
+    representative of Columbia. The pursuit by Columbia of any remedy to which
+    it is entitled at any time or continuation of the Agreement despite a breach
+    by you is not an election of remedies or waiver of the right to pursue any
+    other remedies to which it may be entitled.
+
+15. Binding on Successors. This Agreement shall be binding upon and inure to the
+    benefit of you and Columbia and your and its respective successors and
+    permitted assigns.
+
+16. Independent Parties. Nothing in this Agreement creates any agency,
+    partnership, joint venture, or employment relationship between you and
+    Columbia, and you have no authority to incur any obligation or liability on
+    behalf of Columbia.
+
+17. Entire Agreement; Amendment. This Agreement sets forth the entire agreement
+    between you and Columbia concerning the subject matter hereof and supersedes
+    all previous agreements, written or oral, concerning such subject matter.
+    Columbia may amend this Agreement by posting a revised version on the
+    website from which the Software is made available; any such amendment will
+    apply to your use of the Software after the date of posting. Otherwise, an
+    amendment to this Agreement must be in writing and signed by an authorized
+    representative of Columbia.
+
+18. Article and Paragraph Headings. The article and paragraph headings contained
+    in this Agreement are for reference purposes only and shall not in any way
+    control the meaning or interpretation of this Agreement.
+
+19. Severability. In the event that any provision of this Agreement is held by a
+    court of competent jurisdiction to be unenforceable because it is invalid,
+    illegal or unenforceable, the validity of the remaining provisions shall not
+    be affected, and the rights and obligations under this Agreement shall be
+    construed and enforced as if the Agreement did not contain the particular
+    provisions held to be unenforceable unless such construction would
+    materially alter the meaning of this Agreement.
+
+20. Governing Law. This Agreement shall be governed by and construed in
+    accordance with the internal substantive laws of the State of New York as
+    applicable to agreements made and wholly performed within the State of New
+    York, and without reference to the conflict or choice of laws principles of
+    any jurisdiction. Unless otherwise separately agreed in writing, any and all
+    claims arising under or related to this Agreement shall be heard and
+    determined only in either the United States District Court for the Southern
+    District of New York or in the courts of the State of New York located in
+    the City and County of New York. You irrevocably submit to the exclusive and
+    personal jurisdiction of those courts and irrevocably waive any and all
+    rights you may now or hereafter have to object to such jurisdiction or the
+    convenience of the forum.
