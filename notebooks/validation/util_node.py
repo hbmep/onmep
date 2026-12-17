@@ -41,6 +41,7 @@ def make_outlet(*, name, vec_entries, request, logger):
     mcmc_kw_cfg = request.pop("mcmc_kw", None)
     nuts_kw_cfg = request.pop("nuts_kw", None)
     base_kw_cfg = request.pop("base_kw", None)
+    pest_kw_cfg = request.pop("pest_kw", None)
     evr_kw_cfg = request.pop("evr_kw", None)
 
     config = desc.append_child("custom")
@@ -62,6 +63,11 @@ def make_outlet(*, name, vec_entries, request, logger):
         base_kw = config.append_child("base_kw")
         for k, v in base_kw_cfg.items():
             base_kw.append_child_value(k, str(v))
+
+    if pest_kw_cfg is not None:
+        pest_kw = config.append_child("pest_kw")
+        for k, v in pest_kw_cfg.items():
+            pest_kw.append_child_value(k, str(v))
 
     if evr_kw_cfg is not None:
         evr_kw = config.append_child("evr_kw")
@@ -113,9 +119,15 @@ def simulate_fn(
     K: int,
     envs: list[BaseEnvironment],
     logger,
+    intensity_max: list[float],
 ):
     intensity_proposed, feature_proposed, model_idx, model_stop = sample
     feature_used = int(feature_proposed)
+    cap = intensity_max[feature_used]
+    if intensity_proposed > cap:
+        raise AssertionError(
+            f"Feature {feature_used}: proposed {intensity_proposed} exceeds cap {cap}"
+        )
     feature_scheduled = ((num_samples - 8 - 1) // 12) % K
 
     response_channels = [
@@ -140,7 +152,7 @@ def simulate_fn(
     out_sample = [
         0.0,
         intensity_proposed,
-        100.0,
+        *intensity_max,
         *responses,
     ]
 

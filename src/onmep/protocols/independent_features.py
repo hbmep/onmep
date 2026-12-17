@@ -104,7 +104,7 @@ class IndependentFeaturesMixin:
                 key=sub,
                 N0=self.N0,
                 grid_x=self.grid_x,
-                grid_max=self.grid_max_eff,
+                grid_max=float(self.grid_max_eff[feature0]),
             )
             self._perm_x_feature[feature0] = perm
             self._perm_x_i_feature[feature0] = 0

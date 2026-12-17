@@ -576,5 +576,6 @@ class Scheduler():
 
     @grid_max_eff.setter
     def grid_max_eff(self, value):
+        caps = self.ref._normalize_grid_max_eff(value)
         for model in self.models:
-            model.grid_max_eff = value
+            model.grid_max_eff = caps

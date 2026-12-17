@@ -36,7 +36,7 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         grid_n: int = 101,
         grid_min: float = 0.,
         grid_max: float = 100.,
-        grid_max_eff: float = 100.,     # effective grid maximum
+        grid_max_eff: float | list[float] = 100.,   # shared or per-feature effective grid maximum
         initial_capacity: int = 32,
         update_every: int = 1,          # set to 0 to disable updates (e.g. for uniform)
 
@@ -79,7 +79,7 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         self.grid_x = jnp.linspace(grid_min, grid_max, grid_n, dtype=self.data.dtype_x)
         self.grid_f = jnp.arange(self.K, dtype=self.data.dtype_f)
         self.grid_r = jnp.arange(self.num_response, dtype=jnp.int32)
-        self.grid_max_eff = grid_max_eff
+        self.grid_max_eff = self._normalize_grid_max_eff(grid_max_eff)
 
         self.update_every = update_every
         self.use_acquisition = use_acquisition
@@ -96,6 +96,12 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         self.posterior: Posterior | None = None
         self._posterior_u: Posterior | None = None
         return
+
+    def _normalize_grid_max_eff(self, value) -> Array:
+        caps = np.atleast_1d(np.asarray(value, dtype=float))
+        if caps.ndim != 1 or caps.size not in (1, self.K):
+            raise ValueError("grid_max_eff must contain one value or K values")
+        return jnp.asarray(caps)
 
     @property
     def _num_zero(self) -> int:
@@ -154,8 +160,10 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
                 key=sub,
                 N0=self.N0,
                 grid_x=self.grid_x,
-                grid_max=self.grid_max_eff,
+                grid_max=min(self.grid_max_eff),
             )
+            if perm.size == 0:
+                raise ValueError("No uniform grid points satisfy grid_max_eff")
             self._perm_x = perm
             self._perm_x_i = 0
 
@@ -197,8 +205,11 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
     ) -> Action:
         vals = self._compute_acquisition(feature0=feature0, response=response)  # (K, G)
 
-        mask_x = self.grid_x <= self.grid_max_eff               # (G,)
-        masked = jnp.where(mask_x[None, :], vals, -jnp.inf)     # (K, G)
+        caps = self.grid_max_eff
+        mask_x = self.grid_x[None, :] <= caps[:, None]
+        masked = jnp.where(mask_x, vals, -jnp.inf)
+        if not jnp.any(masked > -jnp.inf):
+            raise ValueError("No eligible acquisition candidate under grid_max_eff")
 
         flat = jnp.argmax(masked)
         G = self.grid_x.shape[0]
@@ -583,7 +594,7 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
             "grid_n": self.grid_n,
             "grid_min": np.asarray(self.grid_x).min(),
             "grid_max": np.asarray(self.grid_x).max(),
-            "grid_max_eff": self.grid_max_eff,
+            "grid_max_eff": np.asarray(self.grid_max_eff),
 
             "update_every": self.update_every,
             "use_acquisition": self.use_acquisition,
@@ -626,7 +637,9 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         self.grid_x = jnp.linspace(grid_min, grid_max, self.grid_n, dtype=self.data.dtype_x)
         self.grid_f = jnp.arange(self.K, dtype=self.data.dtype_f)
         self.grid_r = jnp.arange(self.num_response, dtype=jnp.int32)
-        self.grid_max_eff = state.get("grid_max_eff", self.grid_max_eff)
+        self.grid_max_eff = self._normalize_grid_max_eff(
+            state.get("grid_max_eff", self.grid_max_eff)
+        )
 
         self.update_every = state.get("update_every", self.update_every)
         self.use_acquisition = state.get("use_acquisition", self.use_acquisition)

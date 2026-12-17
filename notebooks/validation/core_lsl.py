@@ -255,11 +255,10 @@ def main():
                         # Propose
                         logger.debug("before propose")
                         t0 = one._now_ns()
-                        if model.grid_max_eff != in_sample.intensity_max:
-                            model.grid_max_eff = in_sample.intensity_max
-                            logger.info(one.lsl.term_color(
-                                f"grid_max_eff changed to {model.grid_max_eff}", 35
-                            ))
+                        caps = in_sample.intensity_max
+                        if not np.array_equal(model.grid_max_eff, caps):
+                            model.grid_max_eff = caps
+                            logger.info(f"grid_max_eff changed to {caps.tolist()}")
                         if not custom.independent_features:
                             action = model.propose()
                         else:
