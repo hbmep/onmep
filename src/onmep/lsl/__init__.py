@@ -1,4 +1,4 @@
-from onmep.lsl.parser import PacketParser
+from onmep.lsl.parser import PacketParser, payload_hash
 from onmep.lsl.connection import make_outlet, build_model
 
 from onmep.lsl.plotter import make_plotter_outlet, Figure

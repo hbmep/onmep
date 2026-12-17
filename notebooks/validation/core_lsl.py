@@ -167,9 +167,21 @@ def main():
                 if sample is not None:
                     st = one.StepTimes(step=len(model.data) + 1, tags={**current_info, "lsl_timestamp_s": ts},)
                     in_sample = parser.parse(sample)
+                    if parser.packet_id is not None or parser.payload_hash is not None:
+                        logger.info(f"packet_id {in_sample.packet_id}, payload_hash {in_sample.payload_hash}")
+                    if in_sample.payload_hash_ok is False:
+                        # Packet does not match its hash (of the rest of the
+                        # packet): do not learn from it, but still propose so
+                        # the hardware side does not stall.
+                        logger.error(one.lsl.term_color(
+                            f"payload_hash mismatch (packet_id {in_sample.packet_id}): received "
+                            f"{sample[parser.payload_hash]!r}, expected {in_sample.payload_hash_expected}"
+                            f" -> treated as invalid. Packet: {list(sample)}",
+                            31
+                        ))
 
-                    if in_sample.is_handshake or not in_sample.trial_valid:
-                        # No update on handshake, send proposal without update
+                    if in_sample.is_handshake or not in_sample.trial_valid or in_sample.payload_hash_ok is False:
+                        # No update on handshake / invalid / corrupted packet, send proposal without update
                         t0 = one._now_ns()
                         action = model.propose()
                         if not custom.independent_features:
