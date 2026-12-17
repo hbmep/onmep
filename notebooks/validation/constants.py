@@ -1,4 +1,4 @@
-UNIQUE_ID = "cumc_vt"
+UNIQUE_ID = "cumc"
 
 OUTLET_NAME = f"hbmep_adaptive_on_{UNIQUE_ID}"
 INLET_NAME = f"hardware_on_{UNIQUE_ID}"

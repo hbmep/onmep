@@ -41,7 +41,7 @@ from constants import (
 logger = logging.getLogger("ONMEP")
 
 BUILD_DIR = os.path.expanduser(
-    f"~/reports/onmep/notebooks/validation/main/"
+    f"~/reports/onmep-trial-deployment/onmep/notebooks/validation/main/"
     f"{UNIQUE_ID}/{datetime.now().strftime('%Y%m%d')}"
 )
 
@@ -165,7 +165,7 @@ def main():
                     sample = None
 
                 if sample is not None:
-                    st = one.StepTimes(step=len(model.data) + 1, tags=current_info)
+                    st = one.StepTimes(step=len(model.data) + 1, tags={**current_info, "lsl_timestamp_s": ts},)
                     in_sample = parser.parse(sample)
 
                     if in_sample.is_handshake or not in_sample.trial_valid:
