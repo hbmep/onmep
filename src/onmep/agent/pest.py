@@ -192,7 +192,7 @@ class PEST(BaseAgent):
 
     def _init_a_grid(self):
         grid_min = self.grid_x.min()
-        grid_max = min(self.grid_max_eff, self.grid_x.max())
+        grid_max = min(float(self.grid_max_eff[0]), float(self.grid_x.max()))
         self.a_grid = jnp.linspace(grid_min, grid_max, self.a_grid_n)
         return
 

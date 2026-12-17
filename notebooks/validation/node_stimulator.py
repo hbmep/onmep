@@ -60,6 +60,7 @@ M = 1
 USE_MIXTURE = False
 INDEPENDENT_FEATURES = False
 HBMEP_MODEL = "rl_gamma"
+INTENSITY_MAX = [100.0, 40.0]
 
 # # Test 1: one model, one response
 # REQUESTED_MODELS="eig"
@@ -91,7 +92,6 @@ REQUESTED_SAMPLES="40,40,40"
 # INDEPENDENT_FEATURES = True
 # REQUESTED_MODELS = "eig"
 # REQUESTED_SAMPLES = "40"
-# INTENSITY_MAX = [100.0, 40.0]
 
 
 def make_outlet_custom(reset_on_connect, logger):
@@ -280,7 +280,7 @@ if __name__ == '__main__':
         K=K,
         envs=envs,
         logger=logger,
-        intensity_max=INTENSITY_MAX,
+        intensity_max=INTENSITY_MAX[:K],
     )
 
     # stimulation_fn = hardware_fn
