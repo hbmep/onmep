@@ -180,19 +180,19 @@ class PEST(BaseAgent):
         return
 
     @property
-    def grid_max_eff(self):
+    def safe_max(self):
         return self._grid_max
 
-    @grid_max_eff.setter
-    def grid_max_eff(self, value):
-        self._grid_max = value
+    @safe_max.setter
+    def safe_max(self, value):
+        self._grid_max = self._normalize_safe_max(value)
         if hasattr(self, "a_grid_n"):
             self._init_a_grid()
         return
 
     def _init_a_grid(self):
         grid_min = self.grid_x.min()
-        grid_max = min(float(self.grid_max_eff[0]), float(self.grid_x.max()))
+        grid_max = min(float(self.safe_max[0]), float(self.grid_x.max()))
         self.a_grid = jnp.linspace(grid_min, grid_max, self.a_grid_n)
         return
 
