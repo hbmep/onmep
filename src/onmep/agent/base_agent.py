@@ -369,6 +369,19 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         if data is None:
             data = self.data
 
+        copy_baseline = False
+        if self.posterior is None:
+            self._require_data(data, "No observations to initialize the posterior.")
+            copy_baseline = (
+                data is self.data
+                and self.K > 1
+                and self.N0 > 0
+                and self.N1 == 0
+                and data.n == self._num_zero
+            )
+            feature0 = 0 if copy_baseline else None
+            response = None
+
         num_features = [self.K]
         num_response = self.num_response
         use_mixture = self.use_mixture
@@ -405,7 +418,9 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
                     data = update_kw.pop("data")
                     num_features = update_kw.pop("num_features")
                     num_response = update_kw.pop("num_response")
-                    fs = list(range(num_features[0]))
+                    fs = np.unique(np.asarray(data.F[:, 0])).tolist()
+                    if not fs:
+                        raise ValueError("No observed features to fit")
                     rs = list(range(num_response))
 
                     tasks = [(fi, ri) for fi in fs for ri in rs]
@@ -468,6 +483,15 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         self.posterior.logw = self.posterior.logw.at[:, fs, rs].set(
             posterior_new.logw
         )
+
+        if copy_baseline:
+            self.posterior.array = jnp.broadcast_to(
+                posterior_new.array, self.posterior.array.shape
+            )
+            self.posterior.logw = jnp.broadcast_to(
+                posterior_new.logw, self.posterior.logw.shape
+            )
+
         return
 
     def should_stop(self):
