@@ -8,8 +8,7 @@ from jax import random, Array, numpy as jnp
 
 from onmep import Observation, ObsArrays
 from onmep.agent.base_agent import BaseAgent, Action
-from onmep.agent import EIG, EVR, PEST, TTD
-from onmep.protocols.independent_features import make_independent_features
+from onmep.agent import EIG, FocusedEIG, EVR, PEST, TTD
 
 
 @dataclass
@@ -52,9 +51,7 @@ class Scheduler():
         models: list[BaseAgent] | None = None,
         model_samples: list[int] | None = None,
         model_names: list[str] | None = None,
-        policy: str = "block",      # "block" "weighted", "exhaust"
-        share_zero: bool = True,
-        share_warm: bool = True,
+        policy: str = "block",  # "block" "weighted", "exhaust"
         use_combined_data: bool = False,
     ):
         self.name: str = "scheduler"
@@ -72,10 +69,7 @@ class Scheduler():
         self._block_order = None
         self._block_i = 0
 
-        self.share_zero = share_zero
-        self.share_warm = share_warm
         self.use_combined_data = use_combined_data
-
         self._last_proposal: Proposal | None = None
         self._validate()
         return
@@ -153,7 +147,9 @@ class Scheduler():
     def targets(self):
         targets = np.array([
             max(0, num_samples - (model.data.n - self.ref._num_zero))
-            for model, num_samples in zip(self.models, self.model_samples)
+            for model, num_samples in zip(
+                self.models, self.model_samples, strict=True
+            )
         ])
         return targets
 
@@ -239,11 +235,11 @@ class Scheduler():
 
         if self.ref._in_zero_phase:
             phase = "zero"
-            shared = self.share_zero
+            shared = True
 
         elif self.ref._in_warm_phase:
             phase = "warm"
-            shared = self.share_warm
+            shared = True
 
         else:
             phase = "postwarm"
@@ -361,16 +357,10 @@ class Scheduler():
 
     def _plot_curves(
         self,
-        output_path: str | None = None,
+        output_path: str,
         *args,
         **kw,
     ):
-        if output_path:
-            ...
-        elif self.build_dir:
-            output_path = os.path.join(self.build_dir, "curves.pdf")
-        else:
-            return
         return self.models[self.current_model_idx]._plot_curves(
             output_path=output_path, *args, **kw,
         )
@@ -407,10 +397,7 @@ class Scheduler():
             "_block_order": self._block_order,
             "_block_i": self._block_i,
 
-            "share_zero": self.share_zero,
-            "share_warm": self.share_warm,
             "use_combined_data": self.use_combined_data,
-
             "_last_proposal": last_proposal,
         }
         return out
@@ -429,30 +416,24 @@ class Scheduler():
         cls_map = {
             "BaseAgent": BaseAgent,
             "EIG": EIG,
+            "FocusedEIG": FocusedEIG,
             "EVR": EVR,
             "PEST": PEST,
             "TTD": TTD,
         }
 
         models = []
-        for model_state, model_class in zip(model_states, model_classes):
-            # if model_class not in cls_map:
-            #     raise ValueError(f"Unknown model class {model_class!r}")
-
+        for model_state, model_class in zip(
+            model_states, model_classes, strict=True
+        ):
+            # TODO: this is deprecated, remove later.
             prefix = "IndependentFeatures"
             base_name = model_class.removeprefix(prefix)
             agent_cls = cls_map.get(base_name)
             if agent_cls is None:
                 raise ValueError(f"Unknown model class {model_class!r}")
 
-            # if model_class.startswith(prefix) or "independent_features" in model_state:
-            #     K = len(model_state["independent_features"]["_feature_counts"])
-            #     model = make_independent_features(agent_cls)(K=K)
-            # else:
-            #     model = agent_cls()
             model = agent_cls()
-
-            # model = cls_map[model_class]()
             model.load_state_dict(model_state)
             models.append(model)
 
@@ -468,8 +449,6 @@ class Scheduler():
         self._block_order = state.get("_block_order", self._block_order)
         self._block_i = state.get("_block_i", self._block_i)
 
-        self.share_zero = state.get("share_zero", self.share_zero)
-        self.share_warm = state.get("share_warm", self.share_warm)
         self.use_combined_data = state.get("use_combined_data", self.use_combined_data)
 
         last_proposal = state.get("_last_proposal", None)
@@ -534,15 +513,6 @@ class Scheduler():
         return self.ref.N1
 
     @property
-    def grid_max(self):
-        return self.ref.grid_max
-
-    @grid_max.setter
-    def grid_max(self, value):
-        for model in self.models:
-            model.grid_max = value
-
-    @property
     def _num_zero(self):
         return self.ref._num_zero
 
@@ -571,11 +541,11 @@ class Scheduler():
         return getattr(ref, name)
 
     @property
-    def grid_max_eff(self):
-        return self.ref.grid_max_eff
+    def safe_max(self):
+        return self.ref.safe_max
 
-    @grid_max_eff.setter
-    def grid_max_eff(self, value):
-        caps = self.ref._normalize_grid_max_eff(value)
+    @safe_max.setter
+    def safe_max(self, value):
+        caps = self.ref._normalize_safe_max(value)
         for model in self.models:
-            model.grid_max_eff = caps
+            model.safe_max = caps

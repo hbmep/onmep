@@ -1,9 +1,22 @@
+from uuid import uuid4
+from secrets import randbits
+from typing import Annotated
+
 import hbmep as mep
 from hbmep.model.default_kw import MCMCkw as _MCMC, NUTSkw as _NUTS
-from pydantic import BaseModel, Field, field_validator
+
+from pydantic import BaseModel, BeforeValidator, Field
 
 
-class MCMCkw(_MCMC):
+def split_csv(value):
+    if isinstance(value, str):
+        return [part.strip() for part in value.split(",")]
+    return value
+
+CSVStrings = Annotated[list[str], BeforeValidator(split_csv)]
+
+
+class MCMC_kw(_MCMC):
     num_chains: int = Field(default=4, ge=1)
     num_warmup: int = Field(default=400, ge=0)
     num_samples: int = Field(default=400, ge=1)
@@ -11,54 +24,40 @@ class MCMCkw(_MCMC):
     progress_bar: bool = False
 
 
-class NUTSkw(_NUTS):
+class NUTS_kw(_NUTS):
     target_accept_prob: float = Field(default=0.8, gt=0, lt=1)
     max_tree_depth: int | tuple[int, int] = (10, 10)
     dense_mass: bool | list[tuple[str, ...]] = False
 
 
-class BaseAgentkw(BaseModel):
-    use_mixture: bool = False
-
+class BaseAgent_kw(BaseModel):
     K: int = 1
     N0: int = 8
     N1: int = 3
     grid_n: int = 101
     grid_min: float = 0.
     grid_max: float = 100.
-    grid_max_eff: float = 100.
+    safe_max: Annotated[float | list[float], BeforeValidator(
+        lambda v: split_csv(v) if isinstance(v, str) and "," in v else v
+    )] = 100.
+
+    update_every: int = 1
+    use_acquisition: bool = True
     initial_capacity: int = 32
-
     infer: str = "mcmc"
-    share_zero: bool = False
-    share_warm: bool = False
 
 
-class Uniformkw(BaseModel):
+class Uniform_kw(BaseModel):
     use_acquisition: bool = False
-    update_every: int = 1
 
 
-class EIGkw(BaseModel):
+class EIG_kw(BaseModel):
     batch_size: int | None = 51
 
 
-class EVRkw(BaseModel):
+class FocusedEIG_kw(BaseModel):
     batch_size: int | None = 51
-    target_parameter: str | None = mep.site.a
-
-
-class PESTkw(BaseModel):
-    update_every: int = 1
-    method: str = "mle1"
-    mep_threshold: float = 0.05
-    a_grid_n: int = 1001
-    b_grid_n: int = 501
-
-
-class FocusedEIGkw(BaseModel):
-    batch_size: int | None = 51
-    focus_parameters: tuple[str, ...] = (
+    focus_parameters: Annotated[tuple[str, ...], BeforeValidator(split_csv)] = (
         mep.site.a,
         mep.site.b,
         mep.site.h,
@@ -67,50 +66,61 @@ class FocusedEIGkw(BaseModel):
     num_conditional: float | None = None
 
 
-class LSLkw(BaseModel):
-    request_reset: bool
-    requested_models: str
-    requested_samples: str
+class EVR_kw(BaseModel):
+    batch_size: int | None = 51
+    target_parameter: str | None = mep.site.a
 
-    seed: int | None = None
-    recording_id: str | None = None
 
+class PEST_kw(BaseModel):
+    method: str = "mle1"
+    mep_threshold: float = 0.05
+    a_grid_n: int = 1001
+    b_grid_n: int = 501
+
+
+class Scheduler_kw(BaseModel):
+    requested_models: CSVStrings
+    requested_samples: Annotated[list[int], BeforeValidator(split_csv)]
     policy: str = "block"
-    share_zero: bool = True
-    share_warm: bool = True
     use_combined_data: bool = False
 
-    independent_features: bool = False
-    use_mixture: bool = False
-    hbmep_model: str = "rl_gamma"
 
-    mcmc_kw: MCMCkw = Field(default_factory=MCMCkw)
-    nuts_kw: NUTSkw = Field(default_factory=NUTSkw)
-
-    base_kw: BaseAgentkw = Field(default_factory=BaseAgentkw)
-    uniform_kw: Uniformkw = Field(default_factory=Uniformkw)
-    eig_kw: EIGkw = Field(default_factory=EIGkw)
-    evr_kw: EVRkw = Field(default_factory=EVRkw)
-    pest_kw: PESTkw = Field(default_factory=PESTkw)
+class ONMEP_kw(BaseModel):
+    base_agent: BaseAgent_kw = Field(default_factory=BaseAgent_kw)
+    uniform: Uniform_kw = Field(default_factory=Uniform_kw)
+    eig: EIG_kw = Field(default_factory=EIG_kw)
+    focused_eig: FocusedEIG_kw = Field(default_factory=FocusedEIG_kw)
+    evr: EVR_kw = Field(default_factory=EVR_kw)
+    pest: PEST_kw = Field(default_factory=PEST_kw)
 
 
-class Streamkw(BaseModel):
+class HBMEP_kw(BaseModel):
+    model: str = "rl_gamma"
+    use_mixture: bool = True
+    mcmc_kw: MCMC_kw = Field(default_factory=MCMC_kw)
+    nuts_kw: NUTS_kw = Field(default_factory=NUTS_kw)
+
+
+class LSL_kw(BaseModel):
+    reset_connection: bool = True
+    seed: int = Field(default_factory=lambda: randbits(32))
+    recording_id: str = Field(default_factory=lambda: uuid4().hex)
+
+    scheduler_kw: Scheduler_kw
+    hbmep_kw: HBMEP_kw = Field(default_factory=HBMEP_kw)
+    onmep_kw: ONMEP_kw = Field(default_factory=ONMEP_kw)
+
+
+class Stream_kw(BaseModel):
     intensity: str
-    features: list[str]
-    response: list[str]
+    features: CSVStrings
+    response: CSVStrings
 
     K: int
     N0: int
     N1: int
 
-    model_names: list[str]
-
-    @field_validator("features", "response", "model_names", mode="before")
-    @classmethod
-    def split_csv(cls, v):
-        if isinstance(v, str):
-            return [x.strip() for x in v.split(",")]
-        return v
+    model_names: CSVStrings
 
     @property
     def num_response(self) -> int:
@@ -121,18 +131,11 @@ class Streamkw(BaseModel):
         return len(self.model_names)
 
 
-class Plotterkw(Streamkw):
-    request_reset: bool
+class Plotter_kw(Stream_kw):
+    reset_connection: bool
 
 
-class Posteriorkw(Streamkw):
+class Posterior_kw(Stream_kw):
     num_samples: int
     num_channels: int
-    sample_sites: list[str]
-
-    @field_validator("sample_sites", mode="before")
-    @classmethod
-    def split_sample_sites(cls, v):
-        if isinstance(v, str):
-            return [x.strip() for x in v.split(",")]
-        return v
+    sample_sites: CSVStrings
