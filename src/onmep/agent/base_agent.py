@@ -7,10 +7,9 @@ import hbmep as mep
 import numpy as np
 import pandas as pd
 from jax import random, Array, numpy as jnp
-from jax.scipy.special import logsumexp
 from scipy.stats import qmc
 from numpyro.infer import NUTS, MCMC
-from numpyro.infer.util import log_likelihood, unconstrain_fn, constrain_fn
+from numpyro.infer.util import unconstrain_fn
 
 from onmep import Observation, ObsArrays
 from onmep.agent.generative import GenerativeMixin
@@ -36,13 +35,13 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         grid_n: int = 101,      # number of points in the intensity grid
         grid_min: float = 0.,   # lower endpoint of the intensity grid
         grid_max: float = 100., # upper endpoint of the intensity grid
-        grid_max_eff: float | list[float] = 100.,   # proposal cap, shared or one per feature level
+        safe_max: float | list[float] = 100.,   # maximum proposed intensity, shared or per feature level
 
-        update_every: int = 1,         # update the posterior every N trials. Use 0 to disable updates (e.g. for uniform)
-        use_acquisition: bool = True,  # if False, use uniform grid proposals after warmup, up to grid_max_eff
-        initial_capacity: int = 32,    # initial capacity of ObsArrays
-        infer: str = "mcmc",    # posterior update method. Currently only MCMC with NUTS is supported
-        # TODO: add other inference methods.
+        update_every: int = 1,          # update the posterior every N trials. Use 0 to disable updates (e.g. for uniform)
+        use_acquisition: bool = True,   # if False, use uniform grid proposals after warmup, up to safe_max
+        initial_capacity: int = 32,     # initial capacity of ObsArrays
+        infer: str = "mcmc",            # posterior update method. Currently only MCMC with NUTS is supported
+                                        # TODO: add other inference methods
     ):
         mep.BaseModel.__init__(self, key=key, config=config, toml_path=toml_path)
 
@@ -76,7 +75,7 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         self.grid_x = jnp.linspace(grid_min, grid_max, grid_n, dtype=self.data.dtype_x)
         self.grid_f = jnp.arange(self.K, dtype=self.data.dtype_f)
         self.grid_r = jnp.arange(self.num_response, dtype=jnp.int32)
-        self.grid_max_eff = self._normalize_grid_max_eff(grid_max_eff)
+        self.safe_max = self._normalize_safe_max(safe_max)
 
         self.update_every = update_every
         self.use_acquisition = use_acquisition
@@ -94,10 +93,10 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         self._posterior_u: Posterior | None = None
         return
 
-    def _normalize_grid_max_eff(self, value) -> Array:
+    def _normalize_safe_max(self, value) -> Array:
         caps = np.atleast_1d(np.asarray(value, dtype=float))
         if caps.ndim != 1 or caps.size not in (1, self.K):
-            raise ValueError("grid_max_eff must contain one value or K values")
+            raise ValueError("safe_max must contain one value or K values")
         return jnp.asarray(caps)
 
     @property
@@ -157,10 +156,10 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
                 key=sub,
                 N0=self.N0,
                 grid_x=self.grid_x,
-                grid_max=min(self.grid_max_eff),
+                grid_max=min(self.safe_max),
             )
             if perm.size == 0:
-                raise ValueError("No uniform grid points satisfy grid_max_eff")
+                raise ValueError("No uniform grid points satisfy safe_max")
             self._perm_x = perm
             self._perm_x_i = 0
 
@@ -202,11 +201,11 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
     ) -> Action:
         vals = self._compute_acquisition(feature0=feature0, response=response)  # (K, G)
 
-        caps = self.grid_max_eff
+        caps = self.safe_max
         mask_x = self.grid_x[None, :] <= caps[:, None]
         masked = jnp.where(mask_x, vals, -jnp.inf)
         if not jnp.any(masked > -jnp.inf):
-            raise ValueError("No eligible acquisition candidate under grid_max_eff")
+            raise ValueError("No eligible acquisition candidate under safe_max")
 
         flat = jnp.argmax(masked)
         G = self.grid_x.shape[0]
@@ -346,6 +345,7 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         for k in range(self.K):
             obs_k = replace(obs, features=obs.features.at[0].set(k))
             self.data.append_obs(obs_k)
+
         return
 
     def _empty_like_posterior(self, posterior: Posterior) -> Posterior:
@@ -589,7 +589,7 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
             "grid_n": self.grid_n,
             "grid_min": np.asarray(self.grid_x).min(),
             "grid_max": np.asarray(self.grid_x).max(),
-            "grid_max_eff": np.asarray(self.grid_max_eff),
+            "safe_max": np.asarray(self.safe_max),
 
             "update_every": self.update_every,
             "use_acquisition": self.use_acquisition,
@@ -630,8 +630,8 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         self.grid_x = jnp.linspace(grid_min, grid_max, self.grid_n, dtype=self.data.dtype_x)
         self.grid_f = jnp.arange(self.K, dtype=self.data.dtype_f)
         self.grid_r = jnp.arange(self.num_response, dtype=jnp.int32)
-        self.grid_max_eff = self._normalize_grid_max_eff(
-            state.get("grid_max_eff", self.grid_max_eff)
+        self.safe_max = self._normalize_safe_max(
+            state.get("safe_max", self.safe_max)
         )
 
         self.update_every = state.get("update_every", self.update_every)
