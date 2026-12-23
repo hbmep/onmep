@@ -13,6 +13,9 @@ def split_csv(value):
         return [part.strip() for part in value.split(",")]
     return value
 
+def split_csv_if_multiple(value):
+    return split_csv(value) if isinstance(value, str) and "," in value else value
+
 CSVStrings = Annotated[list[str], BeforeValidator(split_csv)]
 
 
@@ -26,7 +29,9 @@ class MCMC_kw(_MCMC):
 
 class NUTS_kw(_NUTS):
     target_accept_prob: float = Field(default=0.8, gt=0, lt=1)
-    max_tree_depth: int | tuple[int, int] = (10, 10)
+    max_tree_depth: Annotated[
+        int | tuple[int, int], BeforeValidator(split_csv_if_multiple)
+    ] = (10, 10)
     dense_mass: bool | list[tuple[str, ...]] = False
 
 
@@ -79,8 +84,8 @@ class PEST_kw(BaseModel):
 
 
 class Scheduler_kw(BaseModel):
-    requested_models: CSVStrings
-    requested_samples: Annotated[list[int], BeforeValidator(split_csv)]
+    models: CSVStrings
+    samples: Annotated[list[int], BeforeValidator(split_csv)]
     policy: str = "block"
     use_combined_data: bool = False
 
@@ -133,6 +138,8 @@ class Stream_kw(BaseModel):
 
 class Plotter_kw(Stream_kw):
     reset_connection: bool
+    grid_min: float
+    grid_max: float
 
 
 class Posterior_kw(Stream_kw):

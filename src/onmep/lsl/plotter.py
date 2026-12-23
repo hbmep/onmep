@@ -7,10 +7,9 @@ from pylsl import StreamInfo, StreamOutlet, cf_double64
 import matplotlib.pyplot as plt
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 
-from onmep.agent.base_agent import BaseAgent
 from onmep.protocols.scheduler import Scheduler
 from onmep.lsl.posterior import PosteriorMixin
-from onmep.lsl.default_kw import Plotterkw
+from onmep.lsl.default_kw import Plotter_kw
 
 XLIM = (-5, 105)
 
@@ -18,8 +17,8 @@ XLIM = (-5, 105)
 def make_plotter_outlet(
     *,
     name: str,
-    model: BaseAgent | Scheduler,
-    request_reset: bool = True,
+    model: Scheduler,
+    reset_connection: bool = True,
     logger=None,
 ):
     # (x, feature0, *responses, model_idx, shared_across_models, shared_across_feature0)
@@ -40,7 +39,7 @@ def make_plotter_outlet(
         model_names = [model.name]
 
     request = dict(
-        request_reset=str(request_reset).lower(),
+        reset_connection=str(reset_connection).lower(),
 
         intensity=model.intensity,
         features=",".join(model.features),
@@ -49,6 +48,8 @@ def make_plotter_outlet(
         K=str(model.K),
         N0=str(model.N0),
         N1=str(model.N1),
+        grid_min=str(float(model.ref.grid_x.min())),
+        grid_max=str(float(model.ref.grid_x.max())),
 
         model_names=",".join(model_names),
     )
@@ -63,7 +64,7 @@ def make_plotter_outlet(
 
 
 class Figure(PosteriorMixin):
-    def __init__(self, *, custom: Plotterkw):
+    def __init__(self, *, custom: Plotter_kw):
         self.K = custom.K
         self.N0 = custom.N0
         self.N1 = custom.N1
@@ -71,7 +72,10 @@ class Figure(PosteriorMixin):
         self.response = custom.response
         self.features = custom.features
 
-        self.xlim = XLIM
+        lo, hi = custom.grid_min, custom.grid_max
+        padding = 0.05 * (hi - lo)
+        self.xlim = (lo - padding, hi + padding)
+
         self.fontsize = 8
         self.labelsize = 7
 
@@ -95,7 +99,7 @@ class Figure(PosteriorMixin):
             
             figsize = (2.5 * nc, 2 * nr)
 
-        x_grid = np.linspace(0, 100, 1001)
+        x_grid = np.linspace(lo, hi, 1001)
 
         plt.ion()
         fig, axes = plt.subplots(
@@ -124,8 +128,9 @@ class Figure(PosteriorMixin):
                 ax.set_xlabel("")
                 ax.set_ylabel("")
                 ax.set_xlim(*self.xlim)
-                ax.set_xticks(np.arange(0, 101, 20))
-                ax.set_xticklabels([str(x) for x in range(0, 101, 20)])
+                ticks = np.linspace(lo, hi, 6)
+                ax.set_xticks(ticks)
+                ax.set_xticklabels([f"{value:g}" for value in ticks])
                 ax.tick_params(
                     axis="both",
                     left=True,

@@ -1,20 +1,16 @@
-import os
-os.environ["CUDA_VISIBLE_DEVICES"] = ""
-
 import hbmep as mep
 import numpy as np
 import seaborn as sns
 from pylsl import StreamInfo, StreamOutlet, cf_double64
 
-from onmep.agent.base_agent import BaseAgent
 from onmep.protocols.scheduler import Scheduler
-from onmep.lsl.default_kw import Posteriorkw
+from onmep.lsl.default_kw import Posterior_kw
 
 
 def make_posterior_outlet(
     *,
     name: str,
-    model: BaseAgent | Scheduler,
+    model: Scheduler,
     logger=None,
 ):
     num_samples = (
@@ -42,10 +38,7 @@ def make_posterior_outlet(
     desc = info.desc()
     config = desc.append_child("custom")
 
-    if isinstance(model, Scheduler):
-        model_names = model.model_names
-    else:
-        model_names = [model.name]
+    model_names = model.model_names
 
     request = dict(
         N0=str(model.N0),
@@ -82,8 +75,7 @@ def make_posterior_outlet(
 
 
 class PosteriorMixin:
-
-    def unpack_posterior(self, sample, custom: Posteriorkw):
+    def unpack_posterior(self, sample, custom: Posterior_kw):
         arr = np.asarray(sample, dtype=np.float64)
         post = arr[:-2]
         feature_used = int(arr[-2])
@@ -149,7 +141,7 @@ class PosteriorMixin:
         ax2.set_ylim(0, ax2.get_ylim()[1])
         return
 
-    def plot_posterior(self, *, sample, custom: Posteriorkw):
+    def plot_posterior(self, *, sample, custom: Posterior_kw):
         post, model_idx, feature_used = self.unpack_posterior(
             sample=sample, custom=custom
         )
