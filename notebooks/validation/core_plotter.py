@@ -91,7 +91,7 @@ def main():
             post_streams = resolve_byprop(
                 prop="name",
                 value=POSTERIOR_NAME,
-                timeout=0.0,
+                timeout=1.0,
             )
 
             if post_streams:

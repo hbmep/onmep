@@ -9,6 +9,7 @@ from jax import random, Array, numpy as jnp
 from onmep import Observation, ObsArrays
 from onmep.agent.base_agent import BaseAgent, Action
 from onmep.agent import EIG, EVR, PEST, TTD
+from onmep.protocols.independent_features import make_independent_features
 
 
 @dataclass
@@ -435,10 +436,23 @@ class Scheduler():
 
         models = []
         for model_state, model_class in zip(model_states, model_classes):
-            if model_class not in cls_map:
+            # if model_class not in cls_map:
+            #     raise ValueError(f"Unknown model class {model_class!r}")
+
+            prefix = "IndependentFeatures"
+            base_name = model_class.removeprefix(prefix)
+            agent_cls = cls_map.get(base_name)
+            if agent_cls is None:
                 raise ValueError(f"Unknown model class {model_class!r}")
 
-            model = cls_map[model_class]()
+            # if model_class.startswith(prefix) or "independent_features" in model_state:
+            #     K = len(model_state["independent_features"]["_feature_counts"])
+            #     model = make_independent_features(agent_cls)(K=K)
+            # else:
+            #     model = agent_cls()
+            model = agent_cls()
+
+            # model = cls_map[model_class]()
             model.load_state_dict(model_state)
             models.append(model)
 
@@ -562,5 +576,6 @@ class Scheduler():
 
     @grid_max_eff.setter
     def grid_max_eff(self, value):
+        caps = self.ref._normalize_grid_max_eff(value)
         for model in self.models:
-            model.grid_max_eff = value
+            model.grid_max_eff = caps

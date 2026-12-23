@@ -6,7 +6,7 @@ import numpy as np
 class Packet:
     is_handshake: bool
     intensity_used: float
-    intensity_max: float
+    intensity_max: np.ndarray
     response: np.ndarray
 
     feature_used: int = 0
@@ -32,7 +32,7 @@ class PacketParser:
 
     is_handshake: int | None = None
     intensity_used: int | None = None
-    intensity_max: int | None = None
+    intensity_max: list[int] | None = None
     response: list[int] | None = None
 
     feature_used: int | None = None
@@ -72,7 +72,7 @@ class PacketParser:
             labels=labels,
             is_handshake=one("is_handshake"),
             intensity_used=one("intensity_used"),
-            intensity_max=one("intensity_max"),
+            intensity_max=typ("intensity_max"),
             response=typ("response"),
             feature_used=opt("feature_used"),
             feature_scheduled=opt("feature_scheduled"),
@@ -104,7 +104,7 @@ class PacketParser:
         return Packet(
             is_handshake=bool(x[self.is_handshake]),
             intensity_used=float(x[self.intensity_used]),
-            intensity_max=float(x[self.intensity_max]),
+            intensity_max=x[self.intensity_max].astype(float),
             response=x[self.response].astype(float),
             feature_used=one(self.feature_used, int, 0),
             feature_scheduled=one(self.feature_scheduled, int, 0),

@@ -40,10 +40,11 @@ from constants import (
 logger = logging.getLogger("NODE")
 
 # For simulations
-MODEL_DIR = "/home/vishu/reports/hbmep/notebooks/learn_posterior/r01"
+MODEL_DIR = "/home/vishu/reports/hbmep/notebooks/learn_posterior/num_response_01"
 
-SEED = 168
+# SEED = 168
 SEED = 306
+SEED = 310
 
 SOURCE_ID = ""
 MIN_INTERVAL = 1.0
@@ -58,6 +59,8 @@ SHARE_ZERO = True
 M = 1
 USE_MIXTURE = False
 INDEPENDENT_FEATURES = False
+HBMEP_MODEL = "rl_gamma"
+INTENSITY_MAX = [100.0, 40.0]
 
 # # Test 1: one model, one response
 # REQUESTED_MODELS="eig"
@@ -72,9 +75,9 @@ INDEPENDENT_FEATURES = False
 REQUESTED_MODELS="uniform,eig,pest"
 REQUESTED_SAMPLES="40,40,40"
 
-## Test 4: many models, many responses
+# # Test 4: many models, many responses
 # M = 3
-# REQUESTED_MODELS="uniform,eig,evr"
+# REQUESTED_MODELS="uniform,eig,pest"
 # REQUESTED_SAMPLES="40,40,40"
 
 # ## Test 5: one model, one response, with independent features
@@ -83,12 +86,25 @@ REQUESTED_SAMPLES="40,40,40"
 # REQUESTED_SAMPLES="12"
 # INDEPENDENT_FEATURES = True
 
+# ## Test 6: intensity max per feature
+# K = 2
+# M = 1
+# INDEPENDENT_FEATURES = True
+# REQUESTED_MODELS = "eig"
+# REQUESTED_SAMPLES = "40"
+
 
 def make_outlet_custom(reset_on_connect, logger):
     vec_entries = [
         ChannelConfig(label="is_handshake", unit="float", type="is_handshake"),
         ChannelConfig(label="tms_intensity", unit="MSOPCT", type="intensity_used"),
-        ChannelConfig(label="tms_intensity", unit="MSOPCT", type="intensity_max"),
+
+        *[
+            ChannelConfig(
+                label=f"intensity_max_{k}", unit="MSOPCT", type="intensity_max"
+            )
+            for k in range(K)
+        ],
 
         # Responses
         *[
@@ -110,6 +126,7 @@ def make_outlet_custom(reset_on_connect, logger):
     request = dict(
         participant_id="P01",
         request_reset=str(reset_on_connect).lower(),
+        hbmep_model=HBMEP_MODEL,
         requested_models=REQUESTED_MODELS,
         requested_samples=REQUESTED_SAMPLES,
         independent_features=str(INDEPENDENT_FEATURES).lower(),
@@ -120,6 +137,9 @@ def make_outlet_custom(reset_on_connect, logger):
             N1=N1,
             share_zero=SHARE_ZERO,
         ),
+        pest_kw=dict(
+            mep_threshold=0.5,
+        )
     )
 
     return make_outlet(
@@ -260,6 +280,7 @@ if __name__ == '__main__':
         K=K,
         envs=envs,
         logger=logger,
+        intensity_max=INTENSITY_MAX[:K],
     )
 
     # stimulation_fn = hardware_fn
