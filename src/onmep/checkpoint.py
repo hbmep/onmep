@@ -10,9 +10,12 @@ class CheckpointManager:
     root: str   # e.g. /.../reports/run_XYZ/checkpoints
 
     def __post_init__(self):
-        os.makedirs(self.root, exist_ok=True)
+        if not os.path.isdir(self.root):
+            raise NotADirectoryError(
+                f"Checkpoint root is not a directory: {self.root}"
+            )
+
         self.latest_path = os.path.join(self.root, "latest.json")
-        return
 
     def _step_path(self, step: int) -> str:
         return os.path.join(self.root, f"step_{step:03d}.pkl")
