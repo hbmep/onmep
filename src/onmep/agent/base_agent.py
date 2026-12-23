@@ -30,20 +30,19 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         toml_path: str | None = None,
         use_mixture: bool = False,
 
-        K: int = 1,     # possible values of features[0]
-        N0: int = 8,    # num observations at 0
-        N1: int = 3,    # num random observations for warmup/kickstart
-        grid_n: int = 101,
-        grid_min: float = 0.,
-        grid_max: float = 100.,
-        grid_max_eff: float | list[float] = 100.,   # shared or per-feature effective grid maximum
-        initial_capacity: int = 32,
-        update_every: int = 1,          # set to 0 to disable updates (e.g. for uniform)
+        K: int = 1,     # number of levels of features[0] (indexed 0 through K - 1).
+        N0: int = 8,    # number of proposals at zero intensity for baseline
+        N1: int = 3,    # number of uniform proposals for warmup
+        grid_n: int = 101,      # number of points in the intensity grid
+        grid_min: float = 0.,   # lower endpoint of the intensity grid
+        grid_max: float = 100., # upper endpoint of the intensity grid
+        grid_max_eff: float | list[float] = 100.,   # proposal cap, shared or one per feature level
 
-        infer: str = "mcmc",
-        use_acquisition: bool = True,
-        share_zero: bool = False,
-        share_warm: bool = False,
+        update_every: int = 1,         # update the posterior every N trials. Use 0 to disable updates (e.g. for uniform)
+        use_acquisition: bool = True,  # if False, use uniform grid proposals after warmup, up to grid_max_eff
+        initial_capacity: int = 32,    # initial capacity of ObsArrays
+        infer: str = "mcmc",    # posterior update method. Currently only MCMC with NUTS is supported
+        # TODO: add other inference methods.
     ):
         mep.BaseModel.__init__(self, key=key, config=config, toml_path=toml_path)
 
@@ -72,8 +71,6 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         self.K = K
         self.N0 = N0
         self.N1 = N1
-        self.share_zero = share_zero
-        self.share_warm = share_warm
 
         self.grid_n = grid_n
         self.grid_x = jnp.linspace(grid_min, grid_max, grid_n, dtype=self.data.dtype_x)
@@ -236,12 +233,12 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
 
         if self._in_zero_phase:
             phase = "zero"
-            shared = self.share_zero
+            shared = True
             action = self._zero_propose()
 
         elif self._in_warm_phase:
             phase = "warm"
-            shared = self.share_warm
+            shared = False
             action = self._uniform_propose()
 
         elif self.use_acquisition:
@@ -588,8 +585,6 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
             "K": self.K,
             "N0": self.N0,
             "N1": self.N1,
-            "share_zero": self.share_zero,
-            "share_warm": self.share_warm,
 
             "grid_n": self.grid_n,
             "grid_min": np.asarray(self.grid_x).min(),
@@ -628,8 +623,6 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         self.K = state.get("K", self.K)
         self.N0 = state.get("N0", self.N0)
         self.N1 = state.get("N1", self.N1)
-        self.share_zero = state.get("share_zero", self.share_zero)
-        self.share_warm = state.get("share_warm", self.share_warm)
 
         grid_min = state.get("grid_min", 0.)
         grid_max = state.get("grid_max", 100.)
