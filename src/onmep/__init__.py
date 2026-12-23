@@ -14,6 +14,9 @@ from onmep.agent import (
     Posterior,
     BaseAgent,
     EIG,
+    FocusedEIG,
+    EVR,
+    PEST,
 )
-
+from onmep.protocols.scheduler import Scheduler
 from onmep import lsl

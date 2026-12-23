@@ -30,7 +30,8 @@ class Simulator():
         df[model.intensity] = 0.0
 
         self.key, sub = random.split(self.key)
-        ppd = model.predict(
+        ppd = model.predict.__wrapped__(
+            model,
             df,
             posterior=population,
             key=sub,
