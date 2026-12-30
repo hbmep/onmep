@@ -15,5 +15,5 @@ N0 = 8
 N1 = 3
 
 [onmep.simulator]
-model_dir = "./onmep-getting-started/learn_posterior"
+model_dir = "./learn_posterior"
 seed = 310
