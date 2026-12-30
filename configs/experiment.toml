@@ -1,0 +1,19 @@
+recording_id = "getting_started"
+reset_connection = true
+seed = 324
+
+[onmep.scheduler]
+models = "eig"
+samples = "40"
+
+[hbmep.model]
+model = "rl_gamma"
+use_mixture = true
+
+[onmep.base_agent]
+N0 = 8
+N1 = 3
+
+[onmep.simulator]
+model_dir = "./onmep-getting-started/learn_posterior"
+seed = 310
