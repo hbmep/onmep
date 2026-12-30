@@ -1,4 +1,4 @@
-recording_id = "getting_started"
+recording_id = "experiment01"
 reset_connection = true
 seed = 324
 
@@ -7,7 +7,7 @@ models = "eig"
 samples = "40"
 
 [hbmep.model]
-model = "rl_gamma"
+model = "rectified_logistic"
 use_mixture = true
 
 [onmep.base_agent]
