@@ -33,7 +33,7 @@ def make_plotter_outlet(
 
     desc = info.desc()
     config = desc.append_child("custom")
-    
+
     if isinstance(model, Scheduler):
         model_names = model.model_names
     else:
@@ -90,17 +90,17 @@ class Figure(PosteriorMixin):
                 figsize = (4 * nc, 2.4 * nr)
             else:
                 figsize = (3 * nc, 1.6 * nr)
-            
+
         else:
             if self.num_models > 1:
                 raise ValueError
-            
+
             if self.num_response > 1:
                 raise ValueError
-            
+
             nr = math.ceil(math.sqrt(self.K))
             nc = math.ceil(self.K / nr)
-            
+
             figsize = (2.5 * nc, 2 * nr)
 
         x_grid = np.linspace(lo, hi, 1001)
@@ -241,7 +241,7 @@ class Figure(PosteriorMixin):
             bool(shared_across_models),
             bool(shared_across_feature0),
         )
-    
+
     def _get_idx(self, model: int, feature0: int, response: int):
         idx = (
             model * (self.K * self.num_response)
@@ -249,7 +249,7 @@ class Figure(PosteriorMixin):
             + response
         )
         row = idx // self.nc
-        col = idx % self.nc        
+        col = idx % self.nc
         return idx, row, col
 
     def update_title(self, model: int, feature0: int, response: int):
@@ -296,11 +296,11 @@ class Figure(PosteriorMixin):
         models = [model_idx]
         if shared_across_models:
             models = list(range(self.num_models))
-        
+
         features = [feature_used]
         if shared_across_feature0:
             features = list(range(self.K))
-        
+
         for i in models:
             for j in features:
                 for k in range(self.num_response):

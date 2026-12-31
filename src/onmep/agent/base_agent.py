@@ -82,12 +82,12 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         K: int = 1,     # number of levels of features[0] (indexed 0 through K - 1).
         N0: int = 8,    # number of proposals at zero intensity for baseline
         N1: int = 3,    # number of uniform proposals for warmup
-        grid_n: int = 101,      # number of points in the intensity grid
-        grid_min: float = 0.,   # lower endpoint of the intensity grid
-        grid_max: float = 100., # upper endpoint of the intensity grid
+        grid_n: int = 101,          # number of points in the intensity grid
+        grid_min: float = 0.,       # lower endpoint of the intensity grid
+        grid_max: float = 100.,     # upper endpoint of the intensity grid
         safe_max: float | list[float] = 100.,   # maximum proposed intensity, shared or per feature level
 
-        update_every: int = 1,          # update the posterior every N trials. Use 0 to disable updates (e.g. for uniform)
+        update_every: int = 1,          # update the posterior every N trials. Use 0 to disable updates
         use_acquisition: bool = True,   # if False, use uniform grid proposals after warmup, up to safe_max
         initial_capacity: int = 32,     # initial capacity of ObsArrays
         infer: str = "mcmc",            # posterior update method. Currently only MCMC with NUTS is supported

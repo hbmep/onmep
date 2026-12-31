@@ -65,7 +65,7 @@ class LikelihoodMixin:
 
         else:
             raise ValueError(f"Unknown model function assigned to _model: {name}")
-        
+
         self._args = self._fn_args + self._lik_args
         self._on_model_changed()
         return

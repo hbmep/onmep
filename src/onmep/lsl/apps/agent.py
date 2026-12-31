@@ -90,7 +90,7 @@ def run_agent(
                         current_inlet.close_stream()
                         del current_inlet
                         current_inlet = None
-                    
+
                     try:
                         current_inlet = StreamInlet(new_stream)
                         current_info = xmltodict.parse(current_inlet.info().as_xml())["info"]
@@ -245,7 +245,7 @@ def run_agent(
                             ]
                             plotter_outlet.push_sample(plotter_sample)
                             logger.debug("after plotter send")
-                        
+
                         # Send updated posterior
                         if model.posterior is not None and posterior_outlet:
                             logger.debug("before posterior send")
@@ -340,9 +340,9 @@ def run_agent(
                         f"{len(model.data)}/{total_samples}: "
                         f"progress {status}"
                     )
- 
+
             time.sleep(0.01)
-    
+
     except KeyboardInterrupt:
         logger.exception("Shutdown signal received. Cleaning up ...")
 

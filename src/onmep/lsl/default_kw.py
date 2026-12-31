@@ -13,8 +13,10 @@ def split_csv(value):
         return [part.strip() for part in value.split(",")]
     return value
 
+
 def split_csv_if_multiple(value):
     return split_csv(value) if isinstance(value, str) and "," in value else value
+
 
 CSVStrings = Annotated[list[str], BeforeValidator(split_csv)]
 

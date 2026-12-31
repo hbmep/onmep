@@ -113,7 +113,7 @@ class PosteriorMixin:
         return np.asarray(mep.functional.rectified_logistic(
             self.x_grid[:, None, None, None],
             **{name: value[None] for name, value in posterior.items()}
-        ))    
+        ))
 
     def draw_threshold_kde(self, ax2, a_samples):
         ax2.cla()
@@ -148,7 +148,7 @@ class PosteriorMixin:
 
         if not (0 <= model_idx < self.num_models):
             return
-        
+
         if not (0 <= feature_used < self.K):
             return
 

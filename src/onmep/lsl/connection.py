@@ -6,12 +6,12 @@ from onmep.protocols import Scheduler
 from onmep.lsl.default_kw import LSL_kw
 
 CLS_DICT = dict(
-        uniform=BaseAgent,
-        eig=EIG,
-        focused_eig=FocusedEIG,
-        evr=EVR,
-        pest=PEST,
-    )
+    uniform=BaseAgent,
+    eig=EIG,
+    focused_eig=FocusedEIG,
+    evr=EVR,
+    pest=PEST,
+)
 
 
 def make_outlet(*, name: str):

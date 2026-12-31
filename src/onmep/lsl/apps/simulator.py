@@ -98,7 +98,7 @@ def run_simulator(
 
     request_kw = config["onmep"]
     simulator_kw = request_kw["simulator"]
-    
+
     model_dir = (
         config_dir / Path(simulator_kw["model_dir"]).expanduser()
     ).resolve()

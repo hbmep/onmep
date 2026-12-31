@@ -118,7 +118,7 @@ class EIG(BaseAgent):
                         logw=logw[..., k, r],
                         num_outer=num_outer,
                     )
-                
+
                 keys_r = (
                     key_x[None]
                     if num_rs == 1

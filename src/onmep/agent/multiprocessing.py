@@ -36,6 +36,7 @@ def _shutdown_executors():
     _EXECUTORS.clear()
     return
 
+
 atexit.register(_shutdown_executors)
 
 

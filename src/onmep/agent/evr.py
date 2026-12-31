@@ -63,7 +63,7 @@ class EVR(EIG):
         mean = jnp.sum(w * param)                   # ()
         mean2 = jnp.sum(w * (param ** 2), axis=0)   # ()
         return mean2 - mean ** 2                    # ()
-    
+
     def eig_one(
         self,
         key: Array,

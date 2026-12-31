@@ -142,7 +142,7 @@ class Scheduler():
                 f"model_samples={self.model_samples} will result in "
                 f"imbalanced scheduling."
             )
-        
+
         sample_sites = None
         for model in self.models:
             model.sites.update(model.trace())
@@ -208,7 +208,7 @@ class Scheduler():
         if not np.any(eligible):
             warnings.warn("All models are exhausted. Falling back to reference model 0.")
             return 0
- 
+
         eligible_idx = np.flatnonzero(eligible)
         weights = deficits[eligible_idx]
         weights = weights / weights.sum()
@@ -232,7 +232,7 @@ class Scheduler():
 
         warnings.warn("All models are exhausted. Falling back to reference model 0.")
         return 0
-    
+
     def choose_next_model(self):
         if self.policy == "block":
             return self._choose_block()
@@ -241,7 +241,7 @@ class Scheduler():
             return self._choose_weighted()
 
         elif self.policy == "exhaust":
-            return self._choose_exhaust() 
+            return self._choose_exhaust()
 
         else:
             raise ValueError(f"Unknown policy={self.policy!r}")
@@ -296,7 +296,7 @@ class Scheduler():
 
     def should_stop(self):
         return bool(sum(self.targets) == 0)
-    
+
     def update(
         self,
         obs: Observation,
@@ -402,11 +402,11 @@ class Scheduler():
             model_states.append(model_state)
             model_class = type(model).__name__
             model_classes.append(model_class)
-        
+
         last_proposal = None
         if self._last_proposal is not None:
             last_proposal = self._last_proposal.state_dict()
-        
+
         out = {
             "name": self.name,
             "build_dir": self.build_dir,
@@ -502,7 +502,7 @@ class Scheduler():
     @property
     def variables(self):
         return self.ref.variables
-    
+
     @property
     def num_features(self):
         return self.ref.num_features
@@ -514,11 +514,11 @@ class Scheduler():
     @property
     def sample_sites(self):
         return self.ref.sites.sample
-    
+
     @property
     def _model(self):
         return self.ref._model
-   
+
     @property
     def mcmc_kw(self):
         return self.ref.mcmc_kw

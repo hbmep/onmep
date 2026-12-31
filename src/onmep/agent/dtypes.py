@@ -145,7 +145,7 @@ class Posterior:
                 f"P={self._array.shape[0]} but got "
                 f"{len(self.named_params)} named_params"
             )
-        
+
         if logw is None:
             logw = jnp.zeros(self._array.shape[1:])
         else:
