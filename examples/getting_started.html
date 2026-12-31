@@ -1,0 +1,913 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="dark">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Getting Started &#8212; onmep v0.6.0</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "dark";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=a3416100" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.4510f1fc1dee50b3e5859aac5469c37c29e427902b24a333a5f9fcb2f0b3ac41.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/theme.css?v=8e98251e" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="../_static/documentation_options.js?v=3af6fc4c"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'examples/getting_started';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="LSL protocol" href="protocol.html" />
+    <link rel="prev" title="Installation" href="../user/installation.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.6.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="dark">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">onmep v0.6.0</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../user/installation.html">Installation</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Examples</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="protocol.html">LSL protocol</a></li>
+<li class="toctree-l1"><a class="reference internal" href="configuration.html">Experiment configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="remote.html">Using LSL to connect to a remote agent</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Running an experiment</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../apps/run_agent.html">onmep.run_agent</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../apps/run_viewer.html">onmep.run_viewer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../apps/run_simulator.html">onmep.run_simulator</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Agents</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../agents/base_agent.html">onmep.BaseAgent</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/eig.html">onmep.EIG</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/focused_eig.html">onmep.FocusedEIG</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/evr.html">onmep.EVR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../agents/pest.html">onmep.PEST</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Scheduler</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../scheduler.html">onmep.Scheduler</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Data structures</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../data/observation.html">onmep.Observation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../data/posterior.html">onmep.Posterior</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../data/checkpoint.html">onmep.CheckpointManager</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/hbmep/onmep" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/hbmep/onmep/edit/main/docs/examples/getting_started.py" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/hbmep/onmep/issues/new?title=Issue%20on%20page%20%2Fexamples/getting_started.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../_sources/examples/getting_started.py" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.py</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Getting Started</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#start-the-agent">Start the agent</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#start-the-live-viewer">Start the live viewer</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#connect-a-stimulator">Connect a stimulator</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#making-the-connection">Making the connection</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#start-the-simulator-and-connect-to-the-agent">Start the simulator and connect to the agent</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#loading-the-saved-checkpoints">Loading the saved checkpoints</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#visualizing-the-curves">Visualizing the curves</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stop-the-agent-and-viewer">Stop the agent and viewer</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-trial-packet">The trial packet</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="getting-started">
+<span id="id1"></span><h1>Getting Started<a class="headerlink" href="#getting-started" title="Link to this heading">#</a></h1>
+<p>onMEP has two main components:</p>
+<ul class="simple">
+<li><p>The <strong>agent</strong> runs continuously and listens for experiment requests.</p></li>
+<li><p>The <strong>stimulator</strong> connects to the agent with an experiment configuration
+specifying the requested adaptive design, the number of samples,
+and other settings.
+It sends each trial’s observations back to the agent.</p></li>
+</ul>
+<p>An optional <strong>live viewer</strong> listens to streams published by the agent.
+It plots the collected observations and the estimated recruitment curves.</p>
+<section id="start-the-agent">
+<h2>Start the agent<a class="headerlink" href="#start-the-agent" title="Link to this heading">#</a></h2>
+<p>Start the agent by specifying an inlet name and an output directory.
+The agent listens on that inlet and proposes stimuli according to the
+experiment settings sent by the stimulator that connects to it.
+After each new observation, the agent saves a checkpoint in the output
+directory.
+Each checkpoint records the experiment’s progress up to that
+point, including the collected data and estimated curves.
+Later, we’ll show how to load these checkpoints after the session ends.</p>
+<div class="cell tag_remove-output docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">onmep</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">one</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="c1"># Choose inlet name</span>
+    <span class="n">inlet_name</span> <span class="o">=</span> <span class="s2">"onmep_connection"</span>
+
+    <span class="c1"># Choose output directory</span>
+    <span class="n">current_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">()</span>
+    <span class="n">output_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">current_dir</span><span class="p">,</span> <span class="s2">"onmep-getting-started"</span><span class="p">)</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">output_dir</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    
+    <span class="c1"># Start the agent in background</span>
+    <span class="n">context</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">get_context</span><span class="p">(</span><span class="s2">"spawn"</span><span class="p">)</span>
+    <span class="n">agent</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span>
+        <span class="n">target</span><span class="o">=</span><span class="n">one</span><span class="o">.</span><span class="n">run_agent</span><span class="p">,</span>
+        <span class="n">kwargs</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">inlet_name</span><span class="o">=</span><span class="n">inlet_name</span><span class="p">,</span> <span class="n">output_dir</span><span class="o">=</span><span class="n">output_dir</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">agent</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="start-the-live-viewer">
+<h2>Start the live viewer<a class="headerlink" href="#start-the-live-viewer" title="Link to this heading">#</a></h2>
+<p>Optionally, start the viewer with the same inlet name on a machine with
+a graphical desktop.
+It waits for the agent’s streams and opens the figure when the
+stimulator connects.</p>
+<div class="cell tag_remove-output docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="c1"># Start the viewer in background</span>
+    <span class="n">viewer</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span>
+        <span class="n">target</span><span class="o">=</span><span class="n">one</span><span class="o">.</span><span class="n">run_viewer</span><span class="p">,</span>
+        <span class="n">kwargs</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">inlet_name</span><span class="o">=</span><span class="n">inlet_name</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">viewer</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="connect-a-stimulator">
+<h2>Connect a stimulator<a class="headerlink" href="#connect-a-stimulator" title="Link to this heading">#</a></h2>
+<p>The agent is now listening, along with the viewer if you started it.
+The stimulator has to initiate the connection. In this example, we use the
+built-in simulator in place of a physical stimulator. It generates
+realistic synthetic responses at the stimuli proposed by the agent.</p>
+<p>This simulator uses a population posterior estimated from TMS data
+collected from 13 healthy participants. Download and extract the
+<a class="reference external" href="https://github.com/hbmep/hbmep/releases/download/v0.10.0/learn_posterior.zip">posterior</a>
+in the output directory.</p>
+<div class="cell tag_skip-execution docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">shutil</span><span class="w"> </span><span class="kn">import</span> <span class="n">unpack_archive</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.request</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlretrieve</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="c1"># Download and extract the posterior</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">output_dir</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">url</span> <span class="o">=</span> <span class="s2">"https://github.com/hbmep/hbmep/releases/download/v0.10.0/learn_posterior.zip"</span>
+    <span class="n">archive</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">output_dir</span><span class="p">,</span> <span class="s2">"learn_posterior.zip"</span><span class="p">)</span>
+    <span class="n">urlretrieve</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+    <span class="n">unpack_archive</span><span class="p">(</span><span class="n">archive</span><span class="p">,</span> <span class="n">output_dir</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>The extracted posterior is now in <code class="docutils literal notranslate"><span class="pre">learn_posterior/</span></code> inside
+the output directory.
+The simulator will load it to generate synthetic responses,
+as described below.</p>
+</section>
+<section id="making-the-connection">
+<h2>Making the connection<a class="headerlink" href="#making-the-connection" title="Link to this heading">#</a></h2>
+<p>The recommended way to connect is via a TOML configuration file that describes
+the experiment.
+Begin by downloading <a class="reference external" href="https://raw.githubusercontent.com/hbmep/onmep/refs/heads/docs-data/configs/experiment.toml">experiment.toml</a>
+into the output directory.
+It contains the minimal settings needed to connect.
+The simulator reads the file and sends the experiment request
+to the agent.
+For a template with additional scheduler, agent, and inference settings,
+see <span class="xref std std-ref">configuration</span>.</p>
+<div class="cell tag_remove-output docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="c1"># Download the TOML file</span>
+    <span class="n">url</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"https://raw.githubusercontent.com/hbmep/onmep/refs/heads/"</span>
+        <span class="s2">"docs-data/configs/experiment.toml"</span>
+    <span class="p">)</span>
+    <span class="n">toml_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">output_dir</span><span class="p">,</span> <span class="s2">"experiment.toml"</span><span class="p">)</span>
+    <span class="n">urlretrieve</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">toml_path</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[onmep]</span>
+<span class="n">recording_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"experiment01"</span>
+<span class="n">reset_connection</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="n">seed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">324</span>
+
+<span class="k">[onmep.scheduler]</span>
+<span class="n">models</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"eig"</span>
+<span class="n">samples</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"40"</span>
+
+<span class="k">[onmep.base_agent]</span>
+<span class="n">N0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span>
+<span class="n">N1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span>
+
+<span class="k">[onmep.hbmep.model]</span>
+<span class="n">model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"rectified_logistic"</span>
+<span class="n">use_mixture</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+
+<span class="k">[onmep.simulator]</span>
+<span class="n">model_dir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"./learn_posterior"</span>
+<span class="n">seed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">310</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">recording_id</span></code> names the recording folder. In this example, the agent
+saves its output in <code class="docutils literal notranslate"><span class="pre">experiment01/</span></code> within the output directory.
+<code class="docutils literal notranslate"><span class="pre">reset_connection</span> <span class="pre">=</span> <span class="pre">true</span></code> requests a fresh session.
+The top-level <code class="docutils literal notranslate"><span class="pre">seed</span> <span class="pre">=</span> <span class="pre">324</span></code> sets the agent’s random seed. We specify it
+here for reproducibility. You can omit it for a typical session.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">models</span> <span class="pre">=</span> <span class="pre">&quot;eig&quot;</span></code> selects the expected information gain (EIG) adaptive
+design. <code class="docutils literal notranslate"><span class="pre">samples</span> <span class="pre">=</span> <span class="pre">&quot;40&quot;</span></code> sets the sample budget after the initial
+zero-intensity trials. <code class="docutils literal notranslate"><span class="pre">N0</span></code> sets the number of zero-intensity trials,
+and <code class="docutils literal notranslate"><span class="pre">N1</span></code> sets the number of uniformly sampled warm-up trials within
+that budget. In total, the agent will collect <code class="docutils literal notranslate"><span class="pre">N0</span> <span class="pre">+</span> <span class="pre">40</span></code> observations,
+of which <code class="docutils literal notranslate"><span class="pre">40</span> <span class="pre">-</span> <span class="pre">N1</span></code> are collected at stimuli proposed using EIG.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">model</span> <span class="pre">=</span> <span class="pre">&quot;rectified_logistic&quot;</span></code> selects the rectified-logistic
+generative model.
+<code class="docutils literal notranslate"><span class="pre">use_mixture</span> <span class="pre">=</span> <span class="pre">true</span></code> enables the outlier component.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">[onmep.simulator]</span></code> sets the posterior directory and the simulator’s
+random seed.
+This block is ignored when connecting a hardware stimulator.</p></li>
+</ul>
+</section>
+<section id="start-the-simulator-and-connect-to-the-agent">
+<h2>Start the simulator and connect to the agent<a class="headerlink" href="#start-the-simulator-and-connect-to-the-agent" title="Link to this heading">#</a></h2>
+<p>Finally, we start the simulator with the agent’s inlet name. It handshakes
+with the agent, receives a proposal, and sends back a simulated response.
+This repeats until the agent sends a stop signal.
+In this example, the simulator respects the agent’s stop signal and ends
+the experiment after collecting <code class="docutils literal notranslate"><span class="pre">N0</span> <span class="pre">+</span> <span class="pre">40</span></code> observations.
+A hardware stimulator may ignore the stop signal and continue collecting
+observations as needed.</p>
+<div class="cell tag_skip-execution docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="c1"># Start the simulator in foreground</span>
+    <span class="n">one</span><span class="o">.</span><span class="n">run_simulator</span><span class="p">(</span><span class="n">inlet_name</span><span class="p">,</span> <span class="n">toml_path</span><span class="o">=</span><span class="n">toml_path</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>The screenshot below shows what it looks like when we start the three
+processes in separate terminal panes. Each pane shows the log messages
+from the agent, viewer, or simulator. The live plot shows the estimated
+curves at the final checkpoint, as rendered by the viewer.</p>
+<p>In the plot, the red circle marks the most recently collected observation.
+The vertical red dashed line shows the estimated threshold, along with a
+posterior density plot that is too narrow to see clearly because there
+is little uncertainty in the threshold estimate.
+The shaded band shows the 95% highest density interval for the estimated
+recruitment curve. Note that this is different from the posterior predictive
+intervals, which are meant to capture most of the data. We omit them because
+they are computationally demanding to display live.</p>
+<div class="cell tag_remove-input docutils container">
+<div class="cell_output docutils container">
+<img alt="../_images/d4cdba6084fe9fdac1272a8941cd3fca885e05bf907be62b26745fbe69ec869a.png" src="../_images/d4cdba6084fe9fdac1272a8941cd3fca885e05bf907be62b26745fbe69ec869a.png" />
+</div>
+</div>
+</section>
+<section id="loading-the-saved-checkpoints">
+<h2>Loading the saved checkpoints<a class="headerlink" href="#loading-the-saved-checkpoints" title="Link to this heading">#</a></h2>
+<p>The agent saves checkpoints in <code class="docutils literal notranslate"><span class="pre">experiment01/checkpoints/</span></code> within the
+output directory. This session collects <code class="docutils literal notranslate"><span class="pre">N0</span> <span class="pre">+</span> <span class="pre">40</span> <span class="pre">=</span> <span class="pre">48</span></code> observations, so
+the final checkpoint is at step 48.</p>
+<p>We load it with <code class="docutils literal notranslate"><span class="pre">CheckpointManager</span></code> and use its <code class="docutils literal notranslate"><span class="pre">agent_state</span></code> entry to
+restore the scheduler and the EIG agent, including the observations collected
+during the session.</p>
+<div class="cell tag_remove-output docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="c1"># Load the latest checkpoint</span>
+    <span class="n">checkpoint_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">output_dir</span><span class="p">,</span> <span class="s2">"experiment01"</span><span class="p">,</span> <span class="s2">"checkpoints"</span><span class="p">)</span>
+    <span class="n">manager</span> <span class="o">=</span> <span class="n">one</span><span class="o">.</span><span class="n">CheckpointManager</span><span class="p">(</span><span class="n">checkpoint_dir</span><span class="p">)</span>
+    <span class="n">checkpoint</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">load_step</span><span class="p">(</span><span class="mi">48</span><span class="p">)</span>
+
+    <span class="c1"># Restore the scheduler</span>
+    <span class="n">scheduler</span> <span class="o">=</span> <span class="n">one</span><span class="o">.</span><span class="n">Scheduler</span><span class="p">()</span>
+    <span class="n">scheduler</span><span class="o">.</span><span class="n">load_state_dict</span><span class="p">(</span><span class="n">checkpoint</span><span class="p">[</span><span class="s2">"agent_state"</span><span class="p">])</span>
+
+    <span class="c1"># Access the EIG adaptive agent</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">scheduler</span><span class="o">.</span><span class="n">models</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="c1"># Access the collected observations as a dataframe</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">to_df</span><span class="p">(</span><span class="o">**</span><span class="n">model</span><span class="o">.</span><span class="n">variables</span><span class="p">)</span>
+
+    <span class="c1"># Access the parameters</span>
+    <span class="n">posterior</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">posterior</span><span class="o">.</span><span class="n">as_dict</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="visualizing-the-curves">
+<h2>Visualizing the curves<a class="headerlink" href="#visualizing-the-curves" title="Link to this heading">#</a></h2>
+<p>Since every onMEP agent is also an
+<a class="reference external" href="https://hbmep.github.io/hbmep/examples/getting_started.html">hbMEP model</a>,
+we can use it to generate posterior predictions and plot the estimated
+curves. The plot is saved as <code class="docutils literal notranslate"><span class="pre">curves.pdf</span></code> in the output directory.</p>
+<div class="cell tag_remove-output docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="c1"># Create prediction dataframe</span>
+    <span class="n">prediction_df</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">make_prediction_dataset</span><span class="p">(</span><span class="n">df</span><span class="o">=</span><span class="n">df</span><span class="p">,</span> <span class="n">num_points</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+
+    <span class="c1"># Use the model to predict on the prediction dataframe</span>
+    <span class="n">predictive</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">df</span><span class="o">=</span><span class="n">prediction_df</span><span class="p">,</span> <span class="n">posterior</span><span class="o">=</span><span class="n">posterior</span><span class="p">)</span>
+
+    <span class="c1"># Plot estimated curves</span>
+    <span class="n">output_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">output_dir</span><span class="p">,</span> <span class="s2">"curves.pdf"</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">plot_curves</span><span class="p">(</span>
+        <span class="n">df</span><span class="o">=</span><span class="n">df</span><span class="p">,</span>
+        <span class="n">output_path</span><span class="o">=</span><span class="n">output_path</span><span class="p">,</span>
+        <span class="n">prediction_df</span><span class="o">=</span><span class="n">prediction_df</span><span class="p">,</span>
+        <span class="n">predictive</span><span class="o">=</span><span class="n">predictive</span><span class="p">,</span>
+        <span class="n">posterior</span><span class="o">=</span><span class="n">posterior</span><span class="p">,</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell tag_remove-input docutils container">
+<div class="cell_output docutils container">
+<img alt="../_images/cde68912b75b544d1109064d6847fca339dd194d1411c54febfff0e0a25b1894.png" src="../_images/cde68912b75b544d1109064d6847fca339dd194d1411c54febfff0e0a25b1894.png" />
+</div>
+</div>
+<p>In this plot, the shaded band shows the 95% highest density interval
+of the posterior predictive distribution and contains most of the data.</p>
+</section>
+<section id="stop-the-agent-and-viewer">
+<h2>Stop the agent and viewer<a class="headerlink" href="#stop-the-agent-and-viewer" title="Link to this heading">#</a></h2>
+<p>The agent and viewer will continue listening for new requests in the
+background.
+However, we will stop them now that the example is complete.</p>
+<div class="cell tag_remove-output docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">process</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">locals</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"viewer"</span><span class="p">),</span> <span class="n">agent</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">process</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">process</span><span class="o">.</span><span class="n">is_alive</span><span class="p">():</span>
+                <span class="n">process</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span>
+            <span class="n">process</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="the-trial-packet">
+<h2>The trial packet<a class="headerlink" href="#the-trial-packet" title="Link to this heading">#</a></h2>
+<p>The stimulator declares its channels in the LSL stream metadata. It sends
+float64 values in the declared order.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Channel type</p></th>
+<th class="head"><p>Decoded type</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>is_handshake</p></td>
+<td><p>bool</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1.0</span></code> marks a handshake. <code class="docutils literal notranslate"><span class="pre">0.0</span></code> marks a trial.</p></td>
+</tr>
+<tr class="row-odd"><td><p>intensity_used</p></td>
+<td><p>float</p></td>
+<td><p>Stimulus intensity used for the trial.</p></td>
+</tr>
+<tr class="row-even"><td><p>intensity_max</p></td>
+<td><p>float</p></td>
+<td><p>Updated intensity cap for subsequent proposals.</p></td>
+</tr>
+<tr class="row-odd"><td><p>response</p></td>
+<td><p>float</p></td>
+<td><p>One measured value per response channel.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The maximum stimulation intensity may change during an experiment
+based on the participant’s tolerance.
+Including <code class="docutils literal notranslate"><span class="pre">intensity_max</span></code> in each trial packet lets the stimulator
+update the cap. The agent uses the latest cap when proposing the next
+intensity, which can be at or below that cap.</p>
+<p>The agent always replies with a proposed intensity, feature index,
+model index, and stop flag, in that order.
+Most users will run experiments with a single feature level and a
+single model, as in this example.
+In that case, both indices are always 0 and can be ignored.</p>
+<p>However, when an experiment uses multiple stimulation configurations, such as
+different electrode combinations in a spinal cord stimulation array,
+the feature index identifies the proposed configuration.
+When multiple models are requested, say for model comparison or an ensemble,
+the model index identifies which model made the proposal.
+See <a class="reference internal" href="protocol.html#lsl-protocol"><span class="std std-ref">LSL protocol</span></a> for the full packet structure and
+<a class="reference internal" href="configuration.html#experiment-configuration"><span class="std std-ref">Experiment configuration</span></a> for the full TOML template
+for configuring these settings.</p>
+<p>Lastly, review the implementation of <a class="reference external" href="https://github.com/hbmep/onmep/blob/main/src/onmep/lsl/apps/simulator.py"><code class="docutils literal notranslate"><span class="pre">onmep.run_simulator</span></code></a>
+as a reference for connecting a hardware stimulator to the agent,
+exchanging packets, and implementing your own stopping rule.</p>
+<p>The stimulator, agent, and viewer are typically run on separate computers.
+See <a class="reference internal" href="#./connecting_over_lsl.html"><span class="xref myst">Using LSL to connect to a remote agent</span></a>
+for a multi-computer setup.</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../user/installation.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Installation</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="protocol.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">LSL protocol</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#start-the-agent">Start the agent</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#start-the-live-viewer">Start the live viewer</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#connect-a-stimulator">Connect a stimulator</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#making-the-connection">Making the connection</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#start-the-simulator-and-connect-to-the-agent">Start the simulator and connect to the agent</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#loading-the-saved-checkpoints">Loading the saved checkpoints</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#visualizing-the-curves">Visualizing the curves</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stop-the-agent-and-viewer">Stop the agent and viewer</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-trial-packet">The trial packet</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026-2027, onmep authors.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

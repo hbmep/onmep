@@ -1,0 +1,13 @@
+html[data-theme="dark"] {
+    --pst-color-background: #101c2a;
+    --pst-color-surface: #192b3e;
+    --pst-color-border: #36516b;
+}
+
+html[data-theme="dark"] .bd-sidebar-primary {
+    background-color: #142335;
+}
+
+html[data-theme="dark"] .bd-article h1 {
+    color: #b9d9eb;
+}
