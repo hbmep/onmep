@@ -149,6 +149,29 @@ def run_pest(
 
 
 class PEST(BaseAgent):
+    """
+    Maximum Likelihood Parameter Estimation by Sequential Testing (ML-PEST).
+
+    Parameters
+    ----------
+    method : {"mle1", "mle2"}, default="mle1"
+        With ``"mle1"``, estimate the threshold and set the scale to 7% of
+        the threshold, with a minimum scale of 0.001. With ``"mle2"``,
+        estimate the threshold and scale jointly.
+    mep_threshold : float, default=0.05
+        MEP amplitude cutoff for a positive response, in the same units as
+        the observations. The default is 0.05 mV (50 µV) when amplitudes
+        are in mV.
+    a_grid_n : int, default=1001
+        Number of candidate threshold values.
+    b_grid_n : int, default=501
+        Number of candidate scale values used by ``"mle2"``.
+
+    Other Parameters
+    ----------------
+    **kw
+        Additional keyword arguments passed to ``onmep.BaseAgent``.
+    """
     def __init__(
         self,
         *args,

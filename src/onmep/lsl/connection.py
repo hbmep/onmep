@@ -28,12 +28,18 @@ def make_outlet(*, name: str):
     return outlet
 
 
-def build_model(*, channels, custom: LSL_kw) -> Scheduler:
-    intensity = [ch["label"] for ch in channels if ch["type"] == "intensity"]
+def build_scheduler(*, channels, custom: LSL_kw) -> Scheduler:
+    onmep_kw = custom.onmep
+    hbmep_kw = custom.hbmep
+    scheduler_kw = onmep_kw.scheduler
+
+    intensity = [ch["label"] for ch in channels if ch["type"] == "intensity_used"]
     assert len(intensity) == 1
     intensity = intensity[0]
 
-    features = [ch["label"] for ch in channels if ch["type"] == "feature"]
+    features = [ch["label"] for ch in channels if ch["type"] == "feature_used"]
+    if not features and onmep_kw.base_agent.K == 1:
+        features = ["feature_used"]
     assert len(features) == 1
 
     response = [ch["label"] for ch in channels if ch["type"] == "response"]
@@ -41,12 +47,8 @@ def build_model(*, channels, custom: LSL_kw) -> Scheduler:
     variables = dict(
         intensity=intensity,
         features=features,
-        response=response
+        response=response,
     )
-
-    hbmep_kw = custom.hbmep_kw
-    onmep_kw = custom.onmep_kw
-    scheduler_kw = custom.scheduler_kw
 
     config = dict(
         variables=variables,
@@ -54,8 +56,8 @@ def build_model(*, channels, custom: LSL_kw) -> Scheduler:
         nuts_kw=hbmep_kw.nuts_kw.model_dump(),
     )
 
-    model_names = custom.scheduler_kw.models
-    model_samples = custom.scheduler_kw.samples
+    model_names = scheduler_kw.models
+    model_samples = scheduler_kw.samples
     if len(model_names) != len(model_samples):
         raise ValueError(
             f"requested_models and requested_samples length differ: "
@@ -78,17 +80,17 @@ def build_model(*, channels, custom: LSL_kw) -> Scheduler:
         model = model_cls(
             key=sub,
             config=config,
-            use_mixture=hbmep_kw.use_mixture,
+            use_mixture=hbmep_kw.model.use_mixture,
             **agent_kw,
         )
-        model._model = getattr(model, hbmep_kw.model)
+        model._model = getattr(model, hbmep_kw.model.model)
         models.append(model)
 
     return Scheduler(
         key=keys[0],
         models=models,
-        model_names=model_names,
-        model_samples=model_samples,
+        samples=model_samples,
         policy=scheduler_kw.policy,
         use_combined_data=scheduler_kw.use_combined_data,
+        names=model_names,
     )

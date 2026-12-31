@@ -19,6 +19,7 @@ def make_plotter_outlet(
     name: str,
     model: Scheduler,
     reset_connection: bool = True,
+    recording_id: str | None = None,
     logger=None,
 ):
     # (x, feature0, *responses, model_idx, shared_across_models, shared_across_feature0)
@@ -53,6 +54,9 @@ def make_plotter_outlet(
 
         model_names=",".join(model_names),
     )
+
+    if recording_id is not None:
+        request["recording_id"] = recording_id
 
     for u, v in request.items():
         config.append_child_value(u, v)

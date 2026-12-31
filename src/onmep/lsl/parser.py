@@ -1,5 +1,27 @@
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
+import hashlib
+
 import numpy as np
+
+
+def payload_hash(values) -> int:
+    """Compute the existing 48-bit hash over float64 values in wire order."""
+    x = np.array(values, dtype="<f8").reshape(-1)
+    x[np.isnan(x)] = np.frombuffer(bytes.fromhex("000000000000f87f"), dtype="<f8")[0]
+    x[x == 0] = 0.0
+    return int.from_bytes(hashlib.sha256(x.tobytes()).digest()[:6], "big")
+
+
+def _as_int(value) -> int:
+    if not np.isfinite(value) or value != np.trunc(value):
+        raise ValueError(f"Expected an integer, got {value!r}")
+    return int(value)
+
+
+def _as_bool(value) -> bool:
+    if value not in (0.0, 1.0):
+        raise ValueError(f"Expected 0 or 1, got {value!r}")
+    return bool(value)
 
 
 @dataclass(frozen=True)
@@ -9,13 +31,13 @@ class Packet:
     intensity_max: np.ndarray
     response: np.ndarray
 
-    feature_used: int = 0
-    feature_scheduled: int = 0
-    intensity_proposed: float | None = None
-    feature_proposed: int = 0
     trial_valid: bool = True
-    response_valid: np.ndarray | None = None
-    brainsight: np.ndarray | None = None
+    feature_used: int = 0
+    feature_scheduled: int | None = None
+
+    packet_id: int | None = None
+    packet_hash: int | None = None
+    extra: dict[str, object] | None = None
 
     def state_dict(self):
         return asdict(self)
@@ -27,90 +49,100 @@ class Packet:
 
 @dataclass(frozen=True)
 class PacketParser:
-    types: list[str] | None = None
-    labels: list[str] | None = None
+    types: list[str]
+    labels: list[str]
 
-    is_handshake: int | None = None
-    intensity_used: int | None = None
-    intensity_max: list[int] | None = None
-    response: list[int] | None = None
+    is_handshake: int
+    intensity_used: int
+    intensity_max: list[int]
+    response: list[int]
 
+    trial_valid: int | None = None
     feature_used: int | None = None
     feature_scheduled: int | None = None
-    intensity_proposed: int | None = None
-    feature_proposed: int | None = None
-    trial_valid: int | None = None
-    response_valid: list[int] | None = None
-    brainsight: list[int] | None = None
+
+    packet_id: int | None = None
+    packet_hash: int | None = None
+    extra: tuple[tuple[int, str], ...] = ()
 
     @classmethod
     def from_channels(cls, channels):
-        types = [c["type"] for c in channels]
-        labels = [c["label"] for c in channels]
+        channels = list(channels)
+        types = [ch["type"] for ch in channels]
+        labels = [ch["label"] for ch in channels]
 
-        def typ(t):
-            return [i for i, u in enumerate(types) if u == t]
+        def indices(channel_type):
+            return [i for i, value in enumerate(types) if value == channel_type]
 
-        def one(t):
-            idx = typ(t)
-            if len(idx) != 1:
-                raise ValueError(f"Expected one {t}, got {idx}")
-            return idx[0]
+        def one(channel_type, *, required=False):
+            idx = indices(channel_type)
+            if len(idx) > 1 or (required and not idx):
+                expected = "exactly one" if required else "at most one"
+                raise ValueError(f"Expected {expected} {channel_type} channel, got {idx}")
+            return idx[0] if idx else None
 
-        def opt(t):
-            idx = typ(t)
-            if len(idx) > 1:
-                raise ValueError(f"Expected at most one {t}, got {idx}")
-            return None if not idx else idx[0]
+        extra = {}
+        for i in indices("extra"):
+            label = labels[i]
+            if label in extra:
+                raise ValueError(f"Duplicate extra channel label {label!r}")
 
-        def many(t):
-            idx = typ(t)
-            return None if not idx else idx
+            dtype = channels[i]["dtype"]
+            if dtype not in ("float", "int", "bool"):
+                raise ValueError(f"Unsupported dtype {dtype!r} for extra channel {label!r}")
+            extra[label] = (i, dtype)
 
         return cls(
             types=types,
             labels=labels,
-            is_handshake=one("is_handshake"),
-            intensity_used=one("intensity_used"),
-            intensity_max=typ("intensity_max"),
-            response=typ("response"),
-            feature_used=opt("feature_used"),
-            feature_scheduled=opt("feature_scheduled"),
-            intensity_proposed=opt("intensity_proposed"),
-            feature_proposed=opt("feature_proposed"),
-            trial_valid=opt("trial_valid"),
-            response_valid=many("response_valid"),
-            brainsight=many("brainsight"),
+            is_handshake=one("is_handshake", required=True),
+            intensity_used=one("intensity_used", required=True),
+            intensity_max=indices("intensity_max"),
+            response=indices("response"),
+            trial_valid=one("trial_valid"),
+            feature_used=one("feature_used"),
+            feature_scheduled=one("feature_scheduled"),
+            packet_id=one("packet_id"),
+            packet_hash=one("packet_hash"),
+            extra=tuple(extra.values()),
         )
 
     def parse(self, sample):
-        x = np.asarray(sample).reshape(-1)
+        x = np.asarray(sample, dtype=np.float64).reshape(-1)
 
         if x.size != len(self.labels):
             raise ValueError(f"Expected {len(self.labels)} values, got {x.size}")
 
-        def one(idx, cast=None, default=None):
-            if idx is None:
-                return default
-            val = x[idx]
-            return cast(val) if cast else val
+        def read(idx, cast, default=None):
+            return default if idx is None else cast(x[idx])
 
-        def many(idx, cast=None):
-            if idx is None:
-                return None
-            val = x[idx]
-            return val.astype(cast) if cast else val
+        received_hash = read(self.packet_hash, _as_int)
+        if self.packet_hash is not None:
+            expected_hash = payload_hash(np.delete(x, self.packet_hash))
+            if received_hash != expected_hash:
+                raise ValueError(
+                    f"Packet hash mismatch: received {received_hash}, expected {expected_hash}"
+                )
+
+        scheduled = read(self.feature_scheduled, float)
+        if scheduled is not None:
+            scheduled = None if np.isnan(scheduled) else _as_int(scheduled)
+
+        casts = {"float": float, "int": _as_int, "bool": _as_bool}
+        extra = {
+            self.labels[i]: casts[dtype](x[i])
+            for i, dtype in self.extra
+        }
 
         return Packet(
-            is_handshake=bool(x[self.is_handshake]),
+            is_handshake=_as_bool(x[self.is_handshake]),
             intensity_used=float(x[self.intensity_used]),
-            intensity_max=x[self.intensity_max].astype(float),
-            response=x[self.response].astype(float),
-            feature_used=one(self.feature_used, int, 0),
-            feature_scheduled=one(self.feature_scheduled, int, 0),
-            intensity_proposed=one(self.intensity_proposed, float),
-            feature_proposed=one(self.feature_proposed, int, 0),
-            trial_valid=one(self.trial_valid, bool, True),
-            response_valid=many(self.response_valid, bool),
-            brainsight=many(self.brainsight, float),
+            intensity_max=x[self.intensity_max],
+            response=x[self.response],
+            trial_valid=read(self.trial_valid, _as_bool, True),
+            feature_used=read(self.feature_used, _as_int, 0),
+            feature_scheduled=scheduled,
+            packet_id=read(self.packet_id, _as_int),
+            packet_hash=received_hash,
+            extra=extra or None,
         )

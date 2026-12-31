@@ -218,3 +218,12 @@ src/**/*.sh
 
 docs/build/
 docs/source/**/.ipynb_checkpoints/
+
+# Tutorials (docs)
+docs/**/*.toml
+docs/**/*.csv
+docs/**/*.npy
+docs/**/*.pdf
+docs/**/*.png
+docs/**/*.pkl
+docs/**/onmep-**

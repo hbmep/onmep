@@ -21,6 +21,56 @@ logger = logging.getLogger(__name__)
 
 
 class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
+    """
+    Base class for onMEP agents.
+
+    This class provides core functionality for proposing stimulus intensities,
+    storing observations, and updating the posterior as new data arrive.
+
+    Parameters
+    ----------
+    key : jax.Array or None, optional
+        JAX key used to initialize the random number generators for update
+        and proposal.
+    config : dict or None, optional
+        Configuration for the underlying hbMEP generative model.
+    toml_path : str or None, optional
+        Path to a TOML configuration for the underlying hbMEP generative model.
+    use_mixture : bool, default=False
+        Enable the outlier mixture in the generative model.
+    K : int, default=1
+        Number of levels of the feature, indexed from 0 to ``K - 1``.
+    N0 : int, default=8
+        Number of initial zero-intensity trials per feature level.
+    N1 : int, default=3
+        Number of uniform warm-up trials per feature level.
+    grid_n : int, default=101
+        Number of points in the intensity grid.
+    grid_min, grid_max : float
+        Lower and upper endpoints of the intensity grid. Default to 0 and 100,
+        respectively.
+    safe_max : float or list of float, default=100
+        Proposal intensity cap, shared across features or specified per
+        feature level. Uniform proposals use the lowest cap.
+    update_every : int, default=1
+        Update the posterior every this many trials. Set to 0 to disable
+        posterior updates.
+    use_acquisition : bool, default=True
+        Use the agent's acquisition rule after warm-up. If False, continue
+        using uniform grid proposals.
+    initial_capacity : int, default=32
+        Initial capacity of the observation buffer.
+    infer : str, default="mcmc"
+        Posterior inference method. Currently supports MCMC with NUTS.
+
+    Notes
+    -----
+    - Subclasses using ``use_acquisition=True`` must implement the
+      ``_compute_acquisition`` method to score candidate stimuli.
+    - Set ``use_acquisition=False`` to continue using uniform grid proposals
+      after warm-up.
+
+    """
     def __init__(
         self,
         *,

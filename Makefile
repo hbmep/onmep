@@ -7,7 +7,14 @@ VENV := .venv
 PIP := $(VENV)/bin/python -m pip
 PIP_NO_CACHE := --no-cache-dir
 
-.PHONY: base env env-cuda12 dev dev-cuda12 clean-docs docs
+PORT ?= 8000
+FORCE ?= 0
+
+ifeq ($(FORCE),1)
+DOCS_FLAGS := -D nb_execution_mode=force -D nb_execution_raise_on_error=True
+endif
+
+.PHONY: base env env-cuda12 dev dev-cuda12 clean docs
 
 base:
 	rm -rf $(VENV) build
@@ -33,3 +40,11 @@ dev-cuda12: base
 	@echo "Installing package for development..."
 	$(PIP) install $(PIP_NO_CACHE) -e ".[dev,cuda12]"
 	$(PIP) install $(PIP_NO_CACHE) -e ../hbmep
+
+clean:
+	@echo "Cleaning docs output..."
+	rm -rf docs/build docs/source/api/generated docs/source/tutorials/generated
+
+docs: clean
+	@echo "Building docs with sphinx-autobuild..."
+	$(VENV)/bin/sphinx-autobuild --port $(PORT) $(DOCS_FLAGS) docs/source docs/build/html

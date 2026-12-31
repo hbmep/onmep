@@ -44,7 +44,7 @@ class LikelihoodMixin:
             [mep.site.c1],
         )
 
-        if name in {"rl_gamma", "rmt_gamma"}:
+        if name in {"rectified_logistic", "rmt_gamma"}:
             self._fn, self._fn_args = rl
             self._params_all, self._sample_y, self._loglik, self._lik_args = gamma
 

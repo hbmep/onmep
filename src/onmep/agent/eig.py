@@ -6,6 +6,25 @@ from onmep.agent.base_agent import BaseAgent
 
 
 class EIG(BaseAgent):
+    """
+    Expected information gain (EIG).
+
+    Parameters
+    ----------
+    num_outer : int or None, default=None
+        Number of outer Monte Carlo draws per candidate and response channel.
+        If None or at least the number of posterior samples, use every
+        posterior sample once and weight the gains by their posterior weights.
+    batch_size : int or None, default=51
+        Number of candidate intensities evaluated per batch. If None,
+        evaluate the entire intensity grid in one batch. Use a smaller
+        batch size to reduce peak memory usage.
+
+    Other Parameters
+    ----------------
+    **kw
+        Additional keyword arguments passed to ``onmep.BaseAgent``.
+    """
     def __init__(
         self,
         *args,

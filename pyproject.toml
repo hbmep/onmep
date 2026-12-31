@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "onmep"
-version = "0.5.0"
+version = "0.6.0"
 description = "Online acquisition of neural recruitment curves"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.11"
@@ -14,7 +14,7 @@ authors = [
     { name = "Daniel Twili", email = "dt2589@columbia.edu" },
 ]
 dependencies = [
-    "hbmep>=0.8.0",
+    "hbmep>=0.10.0",
     "numpy>=1.24.2,<2.0",
     "jax>=0.4.24",
     "numpyro>=0.13.2",
@@ -49,6 +49,7 @@ dev = [
     "sphinxcontrib.bibtex==2.6.2",
     "sphinx-copybutton==0.5.2",
     "myst_nb==1.1.0",
+    "jupytext==1.19.6",
     # Notebooks 
     "notebook>=7.3.2",
 ]

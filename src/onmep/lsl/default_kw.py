@@ -91,6 +91,7 @@ class Scheduler_kw(BaseModel):
 
 
 class ONMEP_kw(BaseModel):
+    scheduler: Scheduler_kw
     base_agent: BaseAgent_kw = Field(default_factory=BaseAgent_kw)
     uniform: Uniform_kw = Field(default_factory=Uniform_kw)
     eig: EIG_kw = Field(default_factory=EIG_kw)
@@ -99,21 +100,24 @@ class ONMEP_kw(BaseModel):
     pest: PEST_kw = Field(default_factory=PEST_kw)
 
 
-class HBMEP_kw(BaseModel):
-    model: str = "rl_gamma"
+class ModelConfig(BaseModel):
+    model: str = "rectified_logistic"
     use_mixture: bool = True
+
+
+class HBMEP_kw(BaseModel):
+    model: ModelConfig = Field(default_factory=ModelConfig)
     mcmc_kw: MCMC_kw = Field(default_factory=MCMC_kw)
     nuts_kw: NUTS_kw = Field(default_factory=NUTS_kw)
 
 
 class LSL_kw(BaseModel):
+    recording_id: str = Field(default_factory=lambda: uuid4().hex)
     reset_connection: bool = True
     seed: int = Field(default_factory=lambda: randbits(32))
-    recording_id: str = Field(default_factory=lambda: uuid4().hex)
 
-    scheduler_kw: Scheduler_kw
-    hbmep_kw: HBMEP_kw = Field(default_factory=HBMEP_kw)
-    onmep_kw: ONMEP_kw = Field(default_factory=ONMEP_kw)
+    onmep: ONMEP_kw
+    hbmep: HBMEP_kw = Field(default_factory=HBMEP_kw)
 
 
 class Stream_kw(BaseModel):
@@ -138,6 +142,7 @@ class Stream_kw(BaseModel):
 
 class Plotter_kw(Stream_kw):
     reset_connection: bool
+    recording_id: str | None = None
     grid_min: float
     grid_max: float
 

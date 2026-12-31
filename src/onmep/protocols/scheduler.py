@@ -1,4 +1,3 @@
-import os
 import warnings
 from dataclasses import dataclass
 
@@ -44,23 +43,51 @@ class Proposal:
 
 
 class Scheduler():
+    """
+    Coordinate one or more onMEP agents in a single experiment.
+
+    Agents share the baseline and warm-up observations. After warm-up,
+    the scheduling policy selects which agent proposes the next stimulus.
+
+    Parameters
+    ----------
+    key : jax.Array or None, optional
+        JAX random key for scheduling. If None, use ``jax.random.key(0)``.
+    models : list of BaseAgent or None, optional
+        Agents to schedule. An empty scheduler can be initialized before
+        restoring a checkpoint.
+    samples : list of int or None, optional
+        Sample budget per agent, in the same order as ``models``. Each
+        budget includes warm-up trials and excludes zero-intensity trials.
+    policy : {"block", "weighted", "exhaust"}, default="block"
+        ``"block"`` visits eligible agents in randomized order in each block.
+        ``"weighted"`` selects an agent with probability proportional to
+        its remaining budget. ``"exhaust"`` uses the first eligible agent
+        until its budget is exhausted, then moves to the next.
+    use_combined_data : bool, default=False
+        If True, fit each updated agent using observations pooled across
+        the session. If False, use that agent's own observations, including
+        the shared baseline and warm-up observations.
+    names : list of str or None, optional
+        Agent names for display and logging, in the same order as ``models``.
+    """
     def __init__(
         self,
         *,
         key: Array | None = None,
         models: list[BaseAgent] | None = None,
-        model_samples: list[int] | None = None,
-        model_names: list[str] | None = None,
+        samples: list[int] | None = None,
         policy: str = "block",  # "block" "weighted", "exhaust"
         use_combined_data: bool = False,
+        names: list[str] | None = None,
     ):
         self.name: str = "scheduler"
         self.build_dir: str = ""
         self.key = random.key(0) if key is None else key
 
         self.models = [] if models is None else models
-        self.model_samples = [] if model_samples is None else model_samples
-        self.model_names = [] if model_names is None else model_names
+        self.model_samples = [] if samples is None else samples
+        self.model_names = [] if names is None else names
 
         self.ref: BaseAgent | None = None
         self.data: ObsArrays | None = None

@@ -106,7 +106,14 @@ class GenerativeMixin:
 
                     pyro.sample(mep.site.obs, dist_, obs=response)
 
-    def rl_gamma(
+    def _resolve_model_defaults(self, num_features, num_response, use_mixture):
+        return (
+            [self.K] if num_features is None else num_features,
+            self.num_response if num_response is None else num_response,
+            self.use_mixture if use_mixture is None else use_mixture,
+        )
+
+    def rectified_logistic(
         self,
         intensity,
         features,
@@ -116,6 +123,10 @@ class GenerativeMixin:
         num_response=None,
         use_mixture=None,
     ):
+        num_features, num_response, use_mixture = self._resolve_model_defaults(
+            num_features, num_response, use_mixture
+        )
+
         include_c2 = True
         truncate_g = False
         fn = partial(mep.functional.rectified_logistic, eps=EPS)
@@ -151,6 +162,10 @@ class GenerativeMixin:
         num_response=None,
         use_mixture=None,
     ):
+        num_features, num_response, use_mixture = self._resolve_model_defaults(
+            num_features, num_response, use_mixture
+        )
+
         include_c2 = False
         truncate_g = False
         fn = partial(mep.functional.rectified_logistic, eps=EPS)
@@ -186,6 +201,10 @@ class GenerativeMixin:
         num_response=None,
         use_mixture=None,
     ):
+        num_features, num_response, use_mixture = self._resolve_model_defaults(
+            num_features, num_response, use_mixture
+        )
+
         include_c2 = True
         truncate_g = True
         fn = partial(mep.functional.rectified_logistic, eps=EPS)
@@ -264,6 +283,10 @@ class GenerativeMixin:
         num_response=None,
         use_mixture=None,
     ):
+        num_features, num_response, use_mixture = self._resolve_model_defaults(
+            num_features, num_response, use_mixture
+        )
+
         fn = partial(mep.functional.rectified_logistic, eps=EPS)
         lik = "gamma"
 
@@ -296,6 +319,10 @@ class GenerativeMixin:
         num_response=None,
         use_mixture=None,
     ):
+        num_features, num_response, use_mixture = self._resolve_model_defaults(
+            num_features, num_response, use_mixture
+        )
+
         include_c2 = True
         truncate_g = False
         fn = partial(mep.functional.logistic5)

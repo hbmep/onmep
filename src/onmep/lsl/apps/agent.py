@@ -1,53 +1,63 @@
 import os
-os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "true")
-os.environ.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.99")
-# os.environ["CUDA_VISIBLE_DEVICES"] = ""
+import json
 import time
-from datetime import datetime
 import logging
-
-if "LSLAPICFG" in os.environ:
-    lsl_cfg = os.environ["LSLAPICFG"]
-else:
-    print("LSLAPICFG not found in OS environment.")
-    lsl_cfg = os.path.abspath(os.path.join(os.path.dirname(__file__), "lsl_api.cfg"))
-    if not os.path.exists(lsl_cfg):
-        raise FileNotFoundError(f"CRITICAL: LSL configuration file NOT FOUND at: {lsl_cfg}")
-    else:
-        print(f"Found LSLAPICFG {lsl_cfg}")
-os.environ["LSLAPICFG"] = lsl_cfg
-
-import matplotlib as mpl
-os.environ.setdefault("MPLBACKEND", "Agg")
-mpl.use("Agg", force=True)
 
 import hbmep as mep
 import onmep as one
+from onmep.lsl.default_kw import LSL_kw
 import numpy as np
 from jax import numpy as jnp
 
 import xmltodict
 from pylsl import StreamInlet, resolve_byprop
 
-from constants import (
-    UNIQUE_ID,
-    OUTLET_NAME,
-    INLET_NAME,
-    PLOTTER_NAME,
-    POSTERIOR_NAME,
-    FORMAT
-)
-
 logger = logging.getLogger("ONMEP")
 
-BUILD_DIR = os.path.expanduser(
-    f"~/reports/onmep-trial-deployment/onmep/notebooks/validation/main/"
-    f"{UNIQUE_ID}/{datetime.now().strftime('%Y%m%d')}"
-)
 
+def run_agent(
+    inlet_name: str,
+    *,
+    output_dir: str | os.PathLike,
+    config_cls: type[LSL_kw] = LSL_kw,
+    log_format: str = "%(name)s - %(message)s",
+    log_level: int | str = logging.INFO,
+):
+    """
+    Run the onMEP agent and listen for experiment requests over LSL.
 
-def main():
-    outlet = one.lsl.make_outlet(name=OUTLET_NAME)
+    A stimulator sends the experiment settings and trial
+    observations. The agent updates the requested models, publishes stimulus
+    proposals and viewer streams, and saves checkpoints. The call blocks
+    until interrupted.
+
+    Parameters
+    ----------
+    inlet_name : str
+        Name of the LSL stream published by the stimulator.
+        The agent derives its outlet names from this name.
+    output_dir : str or os.PathLike
+        Parent directory for recording logs, checkpoints, and timing data.
+        Each recording is saved in a subdirectory named by its recording ID
+        sent by the stimulator.
+    config_cls : type[LSL_kw], default=LSL_kw
+        Schema used to validate incoming experiment requests. Pass a subclass
+        with validators to enforce fixed settings before the scheduler is built.
+    log_format : str
+        Format string for log messages.
+    log_level : int or str
+        Logging level, such as ``logging.INFO`` or ``"DEBUG"``.
+    """
+    output_dir = os.path.expanduser(output_dir)
+    stream_names = one.stream_names(inlet_name)
+
+    mep.enable_logging(level=log_level, format=log_format)
+    logger.info("Agent inlet: %s", stream_names["input"])
+    logger.info("Proposal outlet: %s", stream_names["proposal"])
+    logger.info("Plotter outlet: %s", stream_names["plotter"])
+    logger.info("Posterior outlet: %s", stream_names["posterior"])
+
+    outlet = one.make_outlet(name=stream_names["proposal"])
 
     current_inlet = None
     current_uid = None
@@ -62,7 +72,9 @@ def main():
 
     try:
         while True:
-            streams = resolve_byprop(prop='name', value=INLET_NAME, timeout=1.0)
+            streams = resolve_byprop(
+                prop='name', value=stream_names["input"], timeout=1.0
+            )
 
             if streams:
                 new_stream = streams[-1]
@@ -84,27 +96,35 @@ def main():
                         current_info = xmltodict.parse(current_inlet.info().as_xml())["info"]
                         current_uid = new_uid
 
-                        one.lsl.empty_out(current_inlet)
+                        one.empty_out(current_inlet)
 
-                        custom = current_info["desc"].get("custom", {})
-                        custom = one.lsl.LSLkw(**custom)
+                        desc = current_info["desc"]
+                        request_kw = json.loads(desc["onmep"]["experiment_json"])
 
-                        source_id = current_info.get("source_id", "default_source")
-                        # recording_id from custom config has higher priority than LSL source_id
-                        source_id = custom.recording_id or source_id
+                        hbmep_kw = request_kw.pop("hbmep", {})
+                        session_kw = {
+                            key: request_kw.pop(key)
+                            for key in ("recording_id", "reset_connection", "seed")
+                            if key in request_kw
+                        }
 
-                        log_file = os.path.join(BUILD_DIR, source_id, "logs.log")
-                        mep.enable_logging(log_file, format=FORMAT)
-                        logger.setLevel(logging.DEBUG)
+                        custom = config_cls(
+                            **session_kw,
+                            onmep=request_kw,
+                            hbmep=hbmep_kw,
+                        )
+                        source_id = custom.recording_id or current_info.get("source_id", "default_source")
+                        log_file = os.path.join(output_dir, source_id, "logs.log")
+                        mep.enable_logging(log_file, level=log_level, format=log_format)
 
                         channels = current_info["desc"]["channels"]["channel"]
-                        parser = one.lsl.PacketParser().from_channels(channels)
+                        parser = one.PacketParser.from_channels(channels)
 
-                        if custom.request_reset or model is None:
-                            logger.info(one.lsl.term_color("Building model ...", 32))
-                            model = one.lsl.build_model(channels=channels, custom=custom)
-                            model.build_dir = os.path.join(BUILD_DIR, source_id)
-                            logger.info(one.lsl.term_color(f"Output directory: {model.build_dir}", 32))
+                        if custom.reset_connection or model is None:
+                            logger.info(one.term_color("Building model ...", 32))
+                            model = one.build_scheduler(channels=channels, custom=custom)
+                            model.output_dir = os.path.join(output_dir, source_id)
+                            logger.info(one.term_color(f"Output directory: {model.output_dir}", 32))
 
                             for i, m in enumerate(model.models):
                                 logger.debug(
@@ -114,18 +134,18 @@ def main():
 
                             target_samples = [model.ref.N0 + u for u in model.model_samples]
                             total_samples = sum(target_samples)
-                            if model.share_zero:
-                                total_samples -= (model.num_models - 1) * model._num_zero
-                            if model.share_warm:
-                                total_samples -= (model.num_models - 1) * model._num_warm
+                            total_samples -= (model.num_models - 1) * (
+                                model._num_zero + model._num_warm
+                            )
 
                             if tel:
                                 tel.close()
 
-                            ckpt_dir = os.path.join(model.build_dir, "checkpoints")
+                            ckpt_dir = os.path.join(model.output_dir, "checkpoints")
+                            os.makedirs(ckpt_dir, exist_ok=True)
                             ckpt = one.CheckpointManager(ckpt_dir)
 
-                            timings_path = os.path.join(model.build_dir, "timings.ndjson")
+                            timings_path = os.path.join(model.output_dir, "timings.ndjson")
                             tel = one.Telemetry(timings_path, mode="ndjson", flush_every=1)
 
                             # Posterior outlet
@@ -134,8 +154,8 @@ def main():
                                 del posterior_outlet
                                 posterior_outlet = None
 
-                            posterior_outlet = one.lsl.make_posterior_outlet(
-                                name=POSTERIOR_NAME,
+                            posterior_outlet = one.make_posterior_outlet(
+                                name=stream_names["posterior"],
                                 model=model,
                                 logger=logger,
                             )
@@ -145,10 +165,11 @@ def main():
                                 del plotter_outlet
                                 plotter_outlet = None
 
-                            plotter_outlet = one.lsl.make_plotter_outlet(
-                                name=PLOTTER_NAME,
+                            plotter_outlet = one.make_plotter_outlet(
+                                name=stream_names["plotter"],
                                 model=model,
-                                request_reset=custom.request_reset,
+                                reset_connection=custom.reset_connection,
+                                recording_id=source_id,
                                 logger=logger,
                             )
 
@@ -156,7 +177,7 @@ def main():
                         logger.exception(f"Error initializing model for UID {new_uid}.")
                         current_uid = None  # Force retry next loop
 
-            if current_inlet and model:
+            if current_uid is not None and current_inlet and model:
                 t_iter0 = one._now_ns()
                 try:
                     sample, ts = current_inlet.pull_sample(timeout=0.0)
@@ -165,17 +186,16 @@ def main():
                     sample = None
 
                 if sample is not None:
-                    st = one.StepTimes(step=len(model.data) + 1, tags={**current_info, "lsl_timestamp_s": ts},)
+                    st = one.StepTimes(
+                        step=len(model.data) + 1,
+                        tags={**current_info, "lsl_timestamp_s": ts},
+                    )
                     in_sample = parser.parse(sample)
 
                     if in_sample.is_handshake or not in_sample.trial_valid:
-                        # No update on handshake, send proposal without update
+                        # Send proposal without update on handshake or trial invalid
                         t0 = one._now_ns()
-                        action = model.propose()
-                        if not custom.independent_features:
-                            action = model.propose()
-                        else:
-                            action = model.propose(feature0=in_sample.feature_scheduled)
+                        action = model.propose(feature0=in_sample.feature_scheduled)
                         model_stop = model.should_stop()
                         st.t_update_ns = 0
                         st.t_propose_ns = one._now_ns() - t0
@@ -201,10 +221,7 @@ def main():
                         # Update
                         logger.debug("before update")
                         t0 = one._now_ns()
-                        if not custom.independent_features:
-                            model_stop = model.update(obs)
-                        else:
-                            model_stop = model.update(obs, feature0=in_sample.feature_scheduled)
+                        model_stop = model.update(obs, feature0=in_sample.feature_used)
                         st.t_update_ns = one._now_ns() - t0
                         model_idx = model.current_model_idx
                         logger.debug(
@@ -256,13 +273,10 @@ def main():
                         logger.debug("before propose")
                         t0 = one._now_ns()
                         caps = in_sample.intensity_max
-                        if not np.array_equal(model.grid_max_eff, caps):
-                            model.grid_max_eff = caps
-                            logger.info(f"grid_max_eff changed to {caps.tolist()}")
-                        if not custom.independent_features:
-                            action = model.propose()
-                        else:
-                            action = model.propose(feature0=in_sample.feature_scheduled)
+                        if caps.size and not np.array_equal(model.safe_max, caps):
+                            model.safe_max = caps
+                            logger.info(f"safe_max changed to {caps.tolist()}")
+                        action = model.propose(feature0=in_sample.feature_scheduled)
                         st.t_propose_ns = one._now_ns() - t0
                         logger.debug("after propose")
 
@@ -304,7 +318,7 @@ def main():
                     if tel:
                         tel.add(st)
 
-                    logger.info(one.lsl.term_color(
+                    logger.info(one.term_color(
                         f"{len(model.data)}/{total_samples}: "
                         f"update: {st.t_update_ns / 1e9:.3f}s, "
                         f"propose: {st.t_propose_ns / 1e9:.3f}s, "
@@ -315,7 +329,7 @@ def main():
 
                     status = ", ".join(
                         (
-                            f"{one.lsl.term_color(f'[{i}]', 35)}{name}: "
+                            f"{one.term_color(f'[{i}]', 35)}{name}: "
                             f"{len(m.data)}/{tot}"
                         )
                         for i, (name, m, tot) in enumerate(zip(
@@ -334,8 +348,8 @@ def main():
 
     finally:
         if model is not None:
-            logger.info(one.lsl.term_color(f"Finishing...", 32))
-            logger.info(one.lsl.term_color(f"Output directory: {model.build_dir}", 32))
+            logger.info(one.term_color(f"Finishing...", 32))
+            logger.info(one.term_color(f"Output directory: {model.output_dir}", 32))
 
         if tel:
             tel.close()
@@ -354,7 +368,3 @@ def main():
 
         one._shutdown_executors()
         logger.info("Agent shutdown complete.")
-
-
-if __name__ == '__main__':
-    main()

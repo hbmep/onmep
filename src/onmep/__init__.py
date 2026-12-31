@@ -19,4 +19,15 @@ from onmep.agent import (
     PEST,
 )
 from onmep.protocols.scheduler import Scheduler
-from onmep import lsl
+from onmep.environment import Simulator
+
+from onmep.lsl import (
+    PacketParser,
+    make_outlet, build_scheduler,
+    make_plotter_outlet, Figure,
+    make_posterior_outlet, PosteriorMixin,
+    LSL_kw, Plotter_kw, Posterior_kw,
+    empty_out, term_color, stream_names,
+)
+
+from onmep.lsl.apps import run_agent, run_viewer, run_simulator
