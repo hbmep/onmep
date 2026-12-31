@@ -228,7 +228,7 @@ if __name__ == "__main__":
 # processes in separate terminal panes. Each pane shows the log messages
 # from the agent, viewer, or simulator. The live plot shows the estimated
 # curves at the final checkpoint, as rendered by the viewer.
-
+#
 # In the plot, the red circle marks the most recently collected observation.
 # The vertical red dashed line shows the estimated threshold, along with a
 # posterior density plot that is too narrow to see clearly because there
@@ -238,7 +238,25 @@ if __name__ == "__main__":
 # intervals, which are meant to capture most of the data. We omit them because
 # they are computationally demanding to display live.
 #
-# ![The agent, viewer, and simulator running alongside the live plot](./screen.png)
+
+# %% tags=["remove-input"]
+from pathlib import Path
+from urllib.request import urlopen
+
+from IPython.display import Image, display
+
+if __name__ == "__main__":
+    screen_path = Path(output_dir) / "screen.png"
+    screen_path.parent.mkdir(parents=True, exist_ok=True)
+
+    screen_url = (
+        "https://raw.githubusercontent.com/hbmep/onmep/"
+        "refs/heads/docs-data/data/screen.png"
+    )
+    with urlopen(screen_url, timeout=30) as response:
+        screen_path.write_bytes(response.read())
+
+    display(Image(filename=str(screen_path), embed=True))
 
 
 # %% [markdown]
