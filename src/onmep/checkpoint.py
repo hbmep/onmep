@@ -7,12 +7,37 @@ from dataclasses import dataclass
 
 @dataclass
 class CheckpointManager:
+    """
+    Save and load checkpoints containing agent and environment state.
+
+    Each checkpoint is saved as a pickle file indexed by step number.
+    Use ``load_step()`` to load a specific step or ``load_latest()`` to
+    load the most recently saved checkpoint.
+
+    Parameters
+    ----------
+    root : str
+        Path to an existing checkpoint directory.
+
+    Raises
+    ------
+    NotADirectoryError
+        If ``root`` does not point to a directory.
+
+    Notes
+    -----
+    Only load checkpoint files from trusted sources. Loading a pickle file
+    can execute arbitrary code.
+    """
     root: str   # e.g. /.../reports/run_XYZ/checkpoints
 
     def __post_init__(self):
-        os.makedirs(self.root, exist_ok=True)
+        if not os.path.isdir(self.root):
+            raise NotADirectoryError(
+                f"Checkpoint root is not a directory: {self.root}"
+            )
+
         self.latest_path = os.path.join(self.root, "latest.json")
-        return
 
     def _step_path(self, step: int) -> str:
         return os.path.join(self.root, f"step_{step:03d}.pkl")

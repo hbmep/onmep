@@ -6,6 +6,21 @@ from onmep.agent.eig import EIG
 
 
 class EVR(EIG):
+    """
+    Expected variance reduction (EVR).
+
+    Parameters
+    ----------
+    target_parameter : str, default=hbmep.site.a
+        Name of the parameter whose posterior variance the agent seeks to
+        reduce. The default targets the threshold in the rectified-logistic
+        model.
+
+    Other Parameters
+    ----------------
+    **kw
+        Additional keyword arguments passed to ``onmep.EIG``.
+    """
     def __init__(
         self,
         *args,
@@ -48,7 +63,7 @@ class EVR(EIG):
         mean = jnp.sum(w * param)                   # ()
         mean2 = jnp.sum(w * (param ** 2), axis=0)   # ()
         return mean2 - mean ** 2                    # ()
-    
+
     def eig_one(
         self,
         key: Array,

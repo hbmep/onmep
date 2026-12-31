@@ -1,4 +1,3 @@
-import os
 import uuid
 import logging
 from functools import partial
@@ -8,10 +7,9 @@ import hbmep as mep
 import numpy as np
 import pandas as pd
 from jax import random, Array, numpy as jnp
-from jax.scipy.special import logsumexp
 from scipy.stats import qmc
 from numpyro.infer import NUTS, MCMC
-from numpyro.infer.util import log_likelihood, unconstrain_fn, constrain_fn
+from numpyro.infer.util import unconstrain_fn
 
 from onmep import Observation, ObsArrays
 from onmep.agent.generative import GenerativeMixin
@@ -23,44 +21,94 @@ logger = logging.getLogger(__name__)
 
 
 class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
+    """
+    Base class for onMEP agents.
+
+    This class provides core functionality for proposing stimulus intensities,
+    storing observations, and updating the posterior as new data arrive.
+
+    Parameters
+    ----------
+    key : jax.Array or None, optional
+        JAX key used to initialize the random number generators for update
+        and proposal.
+    config : dict or None, optional
+        Configuration for the underlying hbMEP generative model.
+    toml_path : str or None, optional
+        Path to a TOML configuration for the underlying hbMEP generative model.
+    use_mixture : bool, default=False
+        Enable the outlier mixture in the generative model.
+    K : int, default=1
+        Number of levels of the feature, indexed from 0 to ``K - 1``.
+    N0 : int, default=8
+        Number of initial zero-intensity trials per feature level.
+    N1 : int, default=3
+        Number of uniform warm-up trials per feature level.
+    grid_n : int, default=101
+        Number of points in the intensity grid.
+    grid_min, grid_max : float
+        Lower and upper endpoints of the intensity grid. Default to 0 and 100,
+        respectively.
+    safe_max : float or list of float, default=100
+        Proposal intensity cap, shared across features or specified per
+        feature level. Uniform proposals use the lowest cap.
+    update_every : int, default=1
+        Update the posterior every this many trials. Set to 0 to disable
+        posterior updates.
+    use_acquisition : bool, default=True
+        Use the agent's acquisition rule after warm-up. If False, continue
+        using uniform grid proposals.
+    initial_capacity : int, default=32
+        Initial capacity of the observation buffer.
+    infer : str, default="mcmc"
+        Posterior inference method. Currently supports MCMC with NUTS.
+
+    Notes
+    -----
+    - Subclasses using ``use_acquisition=True`` must implement the
+      ``_compute_acquisition`` method to score candidate stimuli.
+    - Set ``use_acquisition=False`` to continue using uniform grid proposals
+      after warm-up.
+
+    """
     def __init__(
         self,
         *,
         key: Array | None = None,
-        toml_path: str | None = None,
         config: dict | None = None,
-        infer: str = "mcmc",
-        ess_threshold: float = 0.5,
-        independent_update: bool = True,
-        initial_capacity: int = 32,
-        K: int = 1,     # possible values of features[0]
-        N0: int = 8,    # num observations at 0
-        N1: int = 3,    # num random observations for warmup/kickstart
-        grid_n: int = 101,
-        grid_min: float = 0.,
-        grid_max: float = 100.,
-        grid_max_eff: float = 100.,     # effective grid maximum
-        update_every: int = 1,          # set to 0 to disable updates (e.g. for uniform)
-        use_acquisition: bool = True,
-        share_zero: bool = False,
-        share_warm: bool = False,
+        toml_path: str | None = None,
+        use_mixture: bool = False,
+
+        K: int = 1,     # number of levels of features[0] (indexed 0 through K - 1).
+        N0: int = 8,    # number of proposals at zero intensity for baseline
+        N1: int = 3,    # number of uniform proposals for warmup
+        grid_n: int = 101,          # number of points in the intensity grid
+        grid_min: float = 0.,       # lower endpoint of the intensity grid
+        grid_max: float = 100.,     # upper endpoint of the intensity grid
+        safe_max: float | list[float] = 100.,   # maximum proposed intensity, shared or per feature level
+
+        update_every: int = 1,          # update the posterior every N trials. Use 0 to disable updates
+        use_acquisition: bool = True,   # if False, use uniform grid proposals after warmup, up to safe_max
+        initial_capacity: int = 32,     # initial capacity of ObsArrays
+        infer: str = "mcmc",            # posterior update method. Currently only MCMC with NUTS is supported
+                                        # TODO: add other inference methods
     ):
-        mep.BaseModel.__init__(self, key=key, toml_path=toml_path, config=config)
+        mep.BaseModel.__init__(self, key=key, config=config, toml_path=toml_path)
 
         if self.num_features > 1:
-            raise NotImplementedError(f"Not implemented for {self.num_features} features.")
+            raise NotImplementedError(f"Not implemented for > 1 features.")
 
-        # RNG: key: mep.BaseModel (for update) and _key: BaseAgent (for proposal)
+        # RNG: key: mep.BaseModel (for update)
+        # _key: BaseAgent (for proposal)
         self.key, self._key = random.split(self.key)
-        self.name: str = "base_agent"
 
-        implemented = ("mcmc", "snis", "smc", "svi")
+        self.use_mixture = use_mixture
+
+        implemented = ("mcmc",)
         if infer not in implemented:
             raise NotImplementedError(f"infer must be in {implemented}, got {infer}")
 
         self.infer = infer
-        self.ess_threshold = ess_threshold
-        self._independent_update = independent_update
         self._executor_id = uuid.uuid4().hex
 
         self.data = ObsArrays(
@@ -72,14 +120,12 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         self.K = K
         self.N0 = N0
         self.N1 = N1
-        self.share_zero = share_zero
-        self.share_warm = share_warm
 
         self.grid_n = grid_n
         self.grid_x = jnp.linspace(grid_min, grid_max, grid_n, dtype=self.data.dtype_x)
         self.grid_f = jnp.arange(self.K, dtype=self.data.dtype_f)
         self.grid_r = jnp.arange(self.num_response, dtype=jnp.int32)
-        self.grid_max_eff = grid_max_eff
+        self.safe_max = self._normalize_safe_max(safe_max)
 
         self.update_every = update_every
         self.use_acquisition = use_acquisition
@@ -96,6 +142,12 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         self.posterior: Posterior | None = None
         self._posterior_u: Posterior | None = None
         return
+
+    def _normalize_safe_max(self, value) -> Array:
+        caps = np.atleast_1d(np.asarray(value, dtype=float))
+        if caps.ndim != 1 or caps.size not in (1, self.K):
+            raise ValueError("safe_max must contain one value or K values")
+        return jnp.asarray(caps)
 
     @property
     def _num_zero(self) -> int:
@@ -154,8 +206,10 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
                 key=sub,
                 N0=self.N0,
                 grid_x=self.grid_x,
-                grid_max=self.grid_max_eff,
+                grid_max=min(self.safe_max),
             )
+            if perm.size == 0:
+                raise ValueError("No uniform grid points satisfy safe_max")
             self._perm_x = perm
             self._perm_x_i = 0
 
@@ -197,8 +251,11 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
     ) -> Action:
         vals = self._compute_acquisition(feature0=feature0, response=response)  # (K, G)
 
-        mask_x = self.grid_x <= self.grid_max_eff               # (G,)
-        masked = jnp.where(mask_x[None, :], vals, -jnp.inf)     # (K, G)
+        caps = self.safe_max
+        mask_x = self.grid_x[None, :] <= caps[:, None]
+        masked = jnp.where(mask_x, vals, -jnp.inf)
+        if not jnp.any(masked > -jnp.inf):
+            raise ValueError("No eligible acquisition candidate under safe_max")
 
         flat = jnp.argmax(masked)
         G = self.grid_x.shape[0]
@@ -225,12 +282,12 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
 
         if self._in_zero_phase:
             phase = "zero"
-            shared = self.share_zero
+            shared = True
             action = self._zero_propose()
 
         elif self._in_warm_phase:
             phase = "warm"
-            shared = self.share_warm
+            shared = False
             action = self._uniform_propose()
 
         elif self.use_acquisition:
@@ -288,9 +345,9 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
 
         if self._mcmc["kernel"] is None:
             model_fixed = self._get_model_fixed(**kw)
-            self._mcmc["kernel"] = NUTS(model_fixed, **self.nuts_kw)
+            self._mcmc["kernel"] = NUTS(model_fixed, **self.nuts_kw.model_dump())
 
-        mcmc = MCMC(self._mcmc["kernel"], **self.mcmc_kw)
+        mcmc = MCMC(self._mcmc["kernel"], **self.mcmc_kw.model_dump())
         mcmc.run(key, **model_kw, extra_fields=extra_fields, init_params=init_params)
         self._mcmc["state"] = mcmc
 
@@ -305,114 +362,6 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
             posterior=samples,
             named_params=named_params,
         )
-
-    def _update_reweight(self, *, data: ObsArrays, **kw) -> tuple[jnp.ndarray, jnp.ndarray]:
-        raise NotImplementedError
-        model_kw = self._model_kwargs(data[-1:])
-        model_fixed = self._get_model_fixed(**kw)
-
-        ll = log_likelihood(model_fixed, self.posterior, **model_kw)
-        u = ll[mep.site.obs]
-        loglik = u.sum(tuple(range(1, u.ndim))).reshape(-1)
-
-        logw = self.logw + loglik
-        logw = logw - logsumexp(logw)
-
-        w = jnp.exp(logw)
-        ess = 1.0 / jnp.sum(w * w)
-        return logw, ess
-
-    def _needs_rejuvenation(self, ess):
-        raise NotImplementedError
-        S = next(iter(self.posterior.values())).shape[0]
-        threshold = (
-            self.ess_threshold * S
-            if self.ess_threshold <= 1.0
-            else self.ess_threshold
-        )
-        return ess < threshold
-
-    def _update_snis(self, *, data: ObsArrays, **kw) -> tuple[dict, jnp.ndarray]:
-        raise NotImplementedError
-        if self.posterior is None:
-            return self._update_mcmc(data=data, **kw)
-
-        logw, ess = self._update_reweight(data=data, **kw)
-        if self._needs_rejuvenation(ess):
-            return self._update_mcmc(data=data, **kw)
-
-        return self.posterior, logw
-
-    @staticmethod
-    def _resample_posterior(
-        key: Array,
-        posterior: dict[str, jnp.ndarray],
-        logw: jnp.ndarray,
-    ) -> dict[str, jnp.ndarray]:
-        raise NotImplementedError
-        logw = logw - logsumexp(logw)
-        w = jnp.exp(logw)
-        S = logw.shape[0]
-        u0 = random.uniform(key, ()) / S
-        positions = u0 + jnp.arange(S) / S
-        cdf = jnp.cumsum(w)
-        cdf = cdf.at[-1].set(1.0)
-        idx = jnp.searchsorted(cdf, positions, side="right")
-        posterior_r = {name: v[idx] for name, v in posterior.items()}
-        return posterior_r
-
-    def _liu_west_rejuvenate(
-        self,
-        *,
-        data: ObsArrays,
-        logw: jnp.ndarray,
-        shrinkage: float = 0.98,
-        **kw,
-    ) -> tuple[dict, jnp.ndarray]:
-        raise NotImplementedError
-        model_kw = self._model_kwargs(data)
-        model_fixed = self._get_model_fixed(**kw)
-
-        z = self.posterior_u
-
-        self.key, sub = random.split(self.key)
-        z = self._resample_posterior(sub, z, logw)
-
-        innovation_var = 1.0 - shrinkage ** 2
-        out = {}
-
-        self.key, sub = random.split(self.key)
-        keys = random.split(sub, len(z))
-
-        for key, (u, v) in zip(keys, z.items()):
-            mean = jnp.mean(v, axis=0, keepdims=True)
-            var = jnp.var(v, axis=0, keepdims=True)
-
-            loc = shrinkage * v + (1.0 - shrinkage) * mean
-            scale = jnp.sqrt(innovation_var * var + 1e-12)
-
-            out[u] = loc + scale * random.normal(key, v.shape)
-
-        S = next(iter(out.values())).shape[0]
-        logw = jnp.zeros(S)
-        out = constrain_fn(
-            model_fixed,
-            model_args=(),
-            model_kwargs=model_kw,
-            params=out
-        )
-        return out, logw
-
-    def _update_smc(self, *, data: ObsArrays, **kw) -> tuple[dict, jnp.ndarray]:
-        raise NotImplementedError
-        if self.posterior is None:
-            return self._update_mcmc(data=data, **kw)
-
-        logw, ess = self._update_reweight(data=data, **kw)
-        if self._needs_rejuvenation(ess):
-            return self._liu_west_rejuvenate(data=data, logw=logw, **kw)
-
-        return self.posterior, logw
 
     def trace(
         self,
@@ -446,6 +395,7 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         for k in range(self.K):
             obs_k = replace(obs, features=obs.features.at[0].set(k))
             self.data.append_obs(obs_k)
+
         return
 
     def _empty_like_posterior(self, posterior: Posterior) -> Posterior:
@@ -468,6 +418,19 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
     ):
         if data is None:
             data = self.data
+
+        copy_baseline = False
+        if self.posterior is None:
+            self._require_data(data, "No observations to initialize the posterior.")
+            copy_baseline = (
+                data is self.data
+                and self.K > 1
+                and self.N0 > 0
+                and self.N1 == 0
+                and data.n == self._num_zero
+            )
+            feature0 = 0 if copy_baseline else None
+            response = None
 
         num_features = [self.K]
         num_response = self.num_response
@@ -492,7 +455,7 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
 
         match self.infer:
             case "mcmc":
-                if not self._independent_update or (
+                if (
                     update_kw["num_features"][0] == 1
                     and update_kw["num_response"] == 1
                 ):
@@ -505,7 +468,9 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
                     data = update_kw.pop("data")
                     num_features = update_kw.pop("num_features")
                     num_response = update_kw.pop("num_response")
-                    fs = list(range(num_features[0]))
+                    fs = np.unique(np.asarray(data.F[:, 0])).tolist()
+                    if not fs:
+                        raise ValueError("No observed features to fit")
                     rs = list(range(num_response))
 
                     tasks = [(fi, ri) for fi in fs for ri in rs]
@@ -549,14 +514,6 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
                             :, fi:fi + 1, ri:ri + 1
                         ].set(posterior_i.logw)
 
-            case "snis":
-                if feature0 is not None or response is not None:
-                    raise ValueError("snis update does not support sliced updates")
-                posterior_new = self._update_snis(**update_kw)
-            case "smc":
-                if feature0 is not None or response is not None:
-                    raise ValueError("smc update does not support sliced updates")
-                posterior_new = self._update_smc(**update_kw)
             case _:
                 raise NotImplementedError
 
@@ -576,6 +533,15 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         self.posterior.logw = self.posterior.logw.at[:, fs, rs].set(
             posterior_new.logw
         )
+
+        if copy_baseline:
+            self.posterior.array = jnp.broadcast_to(
+                posterior_new.array, self.posterior.array.shape
+            )
+            self.posterior.logw = jnp.broadcast_to(
+                posterior_new.logw, self.posterior.logw.shape
+            )
+
         return
 
     def should_stop(self):
@@ -684,23 +650,20 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
             "base_model": super().state_dict(),
             "_key_data": key_data.tolist(),
             "_key_dtype": str(key_data.dtype.name),
-            "name": self.name,
+
+            "use_mixture": self.use_mixture,
 
             "infer": self.infer,
-            "ess_threshold": self.ess_threshold,
-            "_independent_update": self._independent_update,
 
             "data": self.data.state_dict(),
             "K": self.K,
             "N0": self.N0,
             "N1": self.N1,
-            "share_zero": self.share_zero,
-            "share_warm": self.share_warm,
 
             "grid_n": self.grid_n,
             "grid_min": np.asarray(self.grid_x).min(),
             "grid_max": np.asarray(self.grid_x).max(),
-            "grid_max_eff": self.grid_max_eff,
+            "safe_max": np.asarray(self.safe_max),
 
             "update_every": self.update_every,
             "use_acquisition": self.use_acquisition,
@@ -726,18 +689,14 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         key_dtype = jnp.dtype(state.get("_key_dtype", jnp.uint32))
         self._key = random.wrap_key_data(jnp.array(key_data, dtype=key_dtype))
 
-        self.name = state.get("name", self.name)
+        self.use_mixture = state.get("use_mixture", self.use_mixture)
 
         self.infer = state.get("infer", self.infer)
-        self.ess_threshold = state.get("ess_threshold", self.ess_threshold)
-        self._independent_update = state.get("_independent_update", self._independent_update)
 
         self.data = ObsArrays.from_state(state["data"])
         self.K = state.get("K", self.K)
         self.N0 = state.get("N0", self.N0)
         self.N1 = state.get("N1", self.N1)
-        self.share_zero = state.get("share_zero", self.share_zero)
-        self.share_warm = state.get("share_warm", self.share_warm)
 
         grid_min = state.get("grid_min", 0.)
         grid_max = state.get("grid_max", 100.)
@@ -745,7 +704,9 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
         self.grid_x = jnp.linspace(grid_min, grid_max, self.grid_n, dtype=self.data.dtype_x)
         self.grid_f = jnp.arange(self.K, dtype=self.data.dtype_f)
         self.grid_r = jnp.arange(self.num_response, dtype=jnp.int32)
-        self.grid_max_eff = state.get("grid_max_eff", self.grid_max_eff)
+        self.safe_max = self._normalize_safe_max(
+            state.get("safe_max", self.safe_max)
+        )
 
         self.update_every = state.get("update_every", self.update_every)
         self.use_acquisition = state.get("use_acquisition", self.use_acquisition)
@@ -788,12 +749,13 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
             posterior = Posterior.from_state(posterior_state)
         self.posterior = posterior
 
+        self._posterior_u = None
         self._reset_mcmc()
         return self
 
-    def _base_plotter(
+    def _plot_curves(
         self,
-        predictive_hdi_prob: float = .95,
+        output_path: str,
         num_points=100
     ):
         if self.posterior is None:
@@ -809,34 +771,13 @@ class BaseAgent(GenerativeMixin, LikelihoodMixin, mep.BaseModel):
             num_features=[self.K],
             use_mixture=self.use_mixture,
         )
-
-        figures = mep.plot(
+        self.plot_curves(
             df=df,
-            **self.variables,
+            output_path=output_path,
             prediction_df=prediction_df,
             predictive=ppd,
             posterior=posterior,
-            predictive_hdi_prob=predictive_hdi_prob,
+            posterior_vars=None,
+            posterior_x_vars=[mep.site.a],
         )
-        figures = [fig for fig, _ in figures]
-        return figures
-
-    def _plot_curves(
-        self,
-        output_path: str | None = None,
-        predictive_hdi_prob: float = .95,
-        num_points=100
-    ):
-        if output_path:
-            ...
-        elif self.build_dir:
-            output_path = os.path.join(self.build_dir, "curves.pdf")
-        else:
-            return
-
-        figures = self._base_plotter(
-            predictive_hdi_prob=predictive_hdi_prob,
-            num_points=num_points
-        )
-        mep.make_pdf(figures, output_path=output_path)
         return

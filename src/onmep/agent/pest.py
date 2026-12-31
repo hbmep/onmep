@@ -149,6 +149,29 @@ def run_pest(
 
 
 class PEST(BaseAgent):
+    """
+    Maximum Likelihood Parameter Estimation by Sequential Testing (ML-PEST).
+
+    Parameters
+    ----------
+    method : {"mle1", "mle2"}, default="mle1"
+        With ``"mle1"``, estimate the threshold and set the scale to 7% of
+        the threshold, with a minimum scale of 0.001. With ``"mle2"``,
+        estimate the threshold and scale jointly.
+    mep_threshold : float, default=0.05
+        MEP amplitude cutoff for a positive response, in the same units as
+        the observations. The default is 0.05 mV (50 µV) when amplitudes
+        are in mV.
+    a_grid_n : int, default=1001
+        Number of candidate threshold values.
+    b_grid_n : int, default=501
+        Number of candidate scale values used by ``"mle2"``.
+
+    Other Parameters
+    ----------------
+    **kw
+        Additional keyword arguments passed to ``onmep.BaseAgent``.
+    """
     def __init__(
         self,
         *args,
@@ -180,19 +203,19 @@ class PEST(BaseAgent):
         return
 
     @property
-    def grid_max_eff(self):
+    def safe_max(self):
         return self._grid_max
 
-    @grid_max_eff.setter
-    def grid_max_eff(self, value):
-        self._grid_max = value
+    @safe_max.setter
+    def safe_max(self, value):
+        self._grid_max = self._normalize_safe_max(value)
         if hasattr(self, "a_grid_n"):
             self._init_a_grid()
         return
 
     def _init_a_grid(self):
         grid_min = self.grid_x.min()
-        grid_max = min(self.grid_max_eff, self.grid_x.max())
+        grid_max = min(float(self.safe_max[0]), float(self.grid_x.max()))
         self.a_grid = jnp.linspace(grid_min, grid_max, self.a_grid_n)
         return
 

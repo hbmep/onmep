@@ -105,15 +105,24 @@ class MCMCState(TypedDict):
 
 
 class Posterior:
-    """
-    Named posterior with shape
-        array : (P, S, K, R)
-        logw  : (S, K, R)
-    where
-        P : number of named parameters
-        S : posterior samples
-        K : features
-        R : responses
+    """Named posterior samples and their weights.
+
+    Access samples by parameter name with ``posterior[name]`` or convert
+    all named samples to a dictionary with ``posterior.as_dict()``.
+
+    Parameters
+    ----------
+    array : jax.Array
+        Posterior samples with shape ``(P, S, K, R)``, where ``P`` is the
+        number of parameters, ``S`` is the number of posterior samples,
+        ``K`` is the number of feature levels, and ``R`` is the number of
+        response channels.
+    named_params : tuple or list of str
+        Parameter names in the order they appear along the first axis.
+    logw : jax.Array or None, optional
+        Log weights with shape ``(S, K, R)``. Weights are normalized across
+        draws separately for each feature level and response channel.
+        If None, all draws receive equal weight.
     """
     def __init__(
         self,
@@ -136,7 +145,7 @@ class Posterior:
                 f"P={self._array.shape[0]} but got "
                 f"{len(self.named_params)} named_params"
             )
-        
+
         if logw is None:
             logw = jnp.zeros(self._array.shape[1:])
         else:

@@ -1,0 +1,16 @@
+[onmep]
+recording_id = "validation/test"
+reset_connection = true
+
+[onmep.scheduler]
+models = "uniform,eig,pest"
+samples = "40,40,40"
+
+[onmep.base_agent]
+safe_max = 100.0
+
+[onmep.simulator]
+model_dir = "/home/vishu/reports/hbmep/notebooks/learn_posterior"
+seed = 310
+num_response = 1
+schedule_features = false

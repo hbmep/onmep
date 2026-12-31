@@ -215,3 +215,15 @@ src/**/*.sh
 # Slurm
 *.out
 *.err
+
+docs/build/
+docs/source/**/.ipynb_checkpoints/
+
+# Tutorials (docs)
+docs/**/*.toml
+docs/**/*.csv
+docs/**/*.npy
+docs/**/*.pdf
+docs/**/*.png
+docs/**/*.pkl
+docs/**/onmep-**

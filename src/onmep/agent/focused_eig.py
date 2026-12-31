@@ -86,6 +86,28 @@ def _log_gaussian_kernel_cov(
 
 
 class FocusedEIG(EIG):
+    """
+    Focused expected information gain.
+
+    Parameters
+    ----------
+    focus_parameters : tuple of str
+        Names of the parameters targeted by the acquisition rule.
+    kernel : {"gaussian", "gaussian_cov"}, default="gaussian_cov"
+        Kernel used to estimate conditional predictive densities in
+        unconstrained parameter space. ``"gaussian"`` uses a separate
+        bandwidth per parameter. ``"gaussian_cov"`` uses the full covariance.
+    num_conditional : float or None, default=None
+        Fraction of posterior samples used to estimate each conditional
+        predictive density. If None, use all posterior samples. For a
+        fraction in (0, 1], draw with replacement using a proposal based on
+        the kernel-conditioned weights and apply importance weighting.
+
+    Other Parameters
+    ----------------
+    **kw
+        Additional keyword arguments passed to ``onmep.EIG``.
+    """
     def __init__(
         self,
         *args,
@@ -94,20 +116,6 @@ class FocusedEIG(EIG):
         num_conditional: float | None = None,
         **kw,
     ):
-        """
-        Parameters
-        ----------
-        num_conditional
-            Fraction of posterior samples used to estimate each inner
-            conditional predictive density.
-
-            If None, all posterior samples are used exactly.
-
-            If in (0, 1], then ceil(num_conditional * S)
-            inner samples are drawn with replacement from a proposal based on
-            the kernel-conditioned particle weights, where S is the number of
-            posterior samples. Importance weights correct for this proposal.
-        """
         super().__init__(*args, **kw)
 
         implemented = ("gaussian", "gaussian_cov")

@@ -10,6 +10,25 @@ logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class Observation:
+    """
+    A single observation from a stimulation trial.
+
+    Parameters
+    ----------
+    intensity : float
+        Stimulation intensity used for the trial.
+    features : jax.Array
+        One-dimensional array of feature indices for the trial.
+    response : jax.Array
+        One-dimensional array of measured responses, one per channel.
+    id : int, default=0
+        Optional integer identifier associated with the observation.
+    t_sec : float, optional
+        Timestamp in seconds since the Unix epoch. Defaults to the time
+        the observation is created.
+    info : dict, optional
+        Additional metadata for the observation. Defaults to an empty dict.
+    """
     intensity: float                # ()
     features: jnp.ndarray           # (D,)
     response: jnp.ndarray           # (R,)
