@@ -1,3 +1,4 @@
+[onmep]
 recording_id = "experiment01"
 reset_connection = true
 seed = 324
@@ -6,7 +7,7 @@ seed = 324
 models = "eig"
 samples = "40"
 
-[hbmep.model]
+[onmep.hbmep.model]
 model = "rectified_logistic"
 use_mixture = true
 
